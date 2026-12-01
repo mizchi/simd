@@ -24,7 +24,7 @@ pub fn encode_utf8(s : String) -> Bytes {
 
 ///|
 /// Encode `s` into `out`, returning bytes written (scalar).
-pub fn encode_utf8_into(s : String, out : FixedArray[Byte]) -> Int {
+pub fn encode_utf8_into(s : String, out : FixedArray[Byte]) -> Int32 {
   let bytes = @utf8.encode(s[:])
   let len = bytes.length()
   for i in 0..<len {

@@ -3,7 +3,7 @@
 // both are scalar. Run: `moon bench --target wasm -p simdimage`.
 
 ///|
-fn mk_bytes(n : Int, seed : Int) -> Bytes {
+fn mk_bytes(n : Int32, seed : Int32) -> Bytes {
   let a = FixedArray::make(n, b'\x00')
   for i in 0..<n {
     a[i] = ((i * seed + 7) % 256).to_byte()
@@ -44,7 +44,7 @@ test "bench/rgb_to_rgba" (bb : @bench.T) {
 ///|
 fn scalar_channel_extract(
   src : Bytes,
-  ch : Int,
+  ch : Int32,
   out : FixedArray[Byte],
 ) -> Unit {
   let n = src.length() / 4
@@ -104,7 +104,7 @@ test "bench/channel_merge" (bb : @bench.T) {
 }
 
 ///|
-fn scalar_lerp(a : Bytes, b : Bytes, t : Int, out : FixedArray[Byte]) -> Unit {
+fn scalar_lerp(a : Bytes, b : Bytes, t : Int32, out : FixedArray[Byte]) -> Unit {
   let inv = 256 - t
   for i in 0..<a.length() {
     out[i] = ((a[i].to_int() * inv + b[i].to_int() * t) >> 8).to_byte()
@@ -156,10 +156,10 @@ test "bench/rgba_to_grayscale" (bb : @bench.T) {
 ///|
 fn scalar_alpha_blend(
   dst : FixedArray[Byte],
-  sr : Int,
-  sg : Int,
-  sb : Int,
-  sa : Int,
+  sr : Int32,
+  sg : Int32,
+  sb : Int32,
+  sa : Int32,
 ) -> Unit {
   let inv = 255 - sa
   let chans = [sr, sg, sb, sa]

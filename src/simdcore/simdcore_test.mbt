@@ -4,32 +4,32 @@
 
 ///|
 test "sum / product / dot" {
-  let a : FixedArray[Int] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
-  assert_true(sum(a) == a.iter().fold(init=0, fn(x, y) { x + y }))
-  assert_true(product(a) == a.iter().fold(init=1, fn(x, y) { x * y }))
-  let b : FixedArray[Int] = [10, 9, 8, 7, 6, 5, 4, 3, 2, 1]
+  let a : FixedArray[Int32] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+  assert_true(@simdcore.sum(a) == a.iter().fold(init=0, fn(x, y) { x + y }))
+  assert_true(@simdcore.product(a) == a.iter().fold(init=1, fn(x, y) { x * y }))
+  let b : FixedArray[Int32] = [10, 9, 8, 7, 6, 5, 4, 3, 2, 1]
   let mut want = 0
   for i in 0..<a.length() {
     want = want + a[i] * b[i]
   }
-  assert_true(dot(a, b) == want)
+  assert_true(@simdcore.dot(a, b) == want)
 }
 
 ///|
 test "sum empty" {
-  let a : FixedArray[Int] = []
-  assert_true(sum(a) == 0)
-  assert_true(product(a) == 1)
+  let a : FixedArray[Int32] = []
+  assert_true(@simdcore.sum(a) == 0)
+  assert_true(@simdcore.product(a) == 1)
 }
 
 ///|
 test "maximum / minimum" {
-  let a : FixedArray[Int] = [5, 3, 9, 1, 7, 2, 8, 4, 6, 0, -3, 11]
-  assert_true(maximum(a) == Some(11))
-  assert_true(minimum(a) == Some(-3))
-  let empty : FixedArray[Int] = []
-  assert_true(maximum(empty) == None)
-  assert_true(minimum(empty) == None)
+  let a : FixedArray[Int32] = [5, 3, 9, 1, 7, 2, 8, 4, 6, 0, -3, 11]
+  assert_true(@simdcore.maximum(a) == Some(11))
+  assert_true(@simdcore.minimum(a) == Some(-3))
+  let empty : FixedArray[Int32] = []
+  assert_true(@simdcore.maximum(empty) == None)
+  assert_true(@simdcore.minimum(empty) == None)
 }
 
 ///|
@@ -54,29 +54,29 @@ test "maximum_f64 / minimum_f64" {
         want_min = arr[i]
       }
     }
-    assert_true(maximum_f64(arr) == Some(want_max))
-    assert_true(minimum_f64(arr) == Some(want_min))
+    assert_true(@simdcore.maximum_f64(arr) == Some(want_max))
+    assert_true(@simdcore.minimum_f64(arr) == Some(want_min))
   }
   let empty : FixedArray[Double] = []
-  assert_true(maximum_f64(empty) == None)
-  assert_true(minimum_f64(empty) == None)
+  assert_true(@simdcore.maximum_f64(empty) == None)
+  assert_true(@simdcore.minimum_f64(empty) == None)
 }
 
 ///|
 test "search / contains" {
-  let a : FixedArray[Int] = [4, 8, 15, 16, 23, 42]
-  assert_true(search(a, 16) == Some(3))
-  assert_true(search(a, 4) == Some(0))
-  assert_true(search(a, 42) == Some(5))
-  assert_true(search(a, 99) == None)
-  assert_true(contains(a, 23))
-  assert_false(contains(a, 24))
+  let a : FixedArray[Int32] = [4, 8, 15, 16, 23, 42]
+  assert_true(@simdcore.search(a, 16) == Some(3))
+  assert_true(@simdcore.search(a, 4) == Some(0))
+  assert_true(@simdcore.search(a, 42) == Some(5))
+  assert_true(@simdcore.search(a, 99) == None)
+  assert_true(@simdcore.contains(a, 23))
+  assert_false(@simdcore.contains(a, 24))
 }
 
 ///|
 test "fill" {
-  let a : FixedArray[Int] = FixedArray::make(13, 0)
-  fill(a, 7)
+  let a : FixedArray[Int32] = FixedArray::make(13, 0)
+  @simdcore.fill(a, 7)
   for i in 0..<a.length() {
     assert_true(a[i] == 7)
   }
@@ -84,54 +84,54 @@ test "fill" {
 
 ///|
 test "sort" {
-  let a : FixedArray[Int] = [
+  let a : FixedArray[Int32] = [
     9, 1, 8, 2, 7, 3, 6, 4, 5, 0, 15, 11, 13, 10, 12, 14, 99, -5,
   ]
   let want = a.copy()
   want.sort()
-  sort(a)
+  @simdcore.sort(a)
   assert_true(a == want)
 }
 
 ///|
 test "count_nonzero" {
-  let a : FixedArray[Int] = [0, 1, 0, 2, 0, 0, 3, 4, 0, 5, 0, 0, 6]
+  let a : FixedArray[Int32] = [0, 1, 0, 2, 0, 0, 3, 4, 0, 5, 0, 0, 6]
   let mut want = 0
   for i in 0..<a.length() {
     if a[i] != 0 {
       want = want + 1
     }
   }
-  assert_true(count_nonzero(a) == want)
+  assert_true(@simdcore.count_nonzero(a) == want)
 }
 
 ///|
 test "int element-wise add/sub/mul/neg/abs/saxpy" {
-  let a : FixedArray[Int] = [3, -7, 11, 0, 5, 9, -2, 8, 13, -1]
-  let b : FixedArray[Int] = [1, 4, -6, 2, 5, -3, 7, 8, -9, 10]
+  let a : FixedArray[Int32] = [3, -7, 11, 0, 5, 9, -2, 8, 13, -1]
+  let b : FixedArray[Int32] = [1, 4, -6, 2, 5, -3, 7, 8, -9, 10]
   let n = a.length()
   let out = FixedArray::make(n, 0)
-  add(a, b, out)
+  @simdcore.add(a, b, out)
   for i in 0..<n {
     assert_true(out[i] == a[i] + b[i])
   }
-  sub(a, b, out)
+  @simdcore.sub(a, b, out)
   for i in 0..<n {
     assert_true(out[i] == a[i] - b[i])
   }
-  mul(a, b, out)
+  @simdcore.mul(a, b, out)
   for i in 0..<n {
     assert_true(out[i] == a[i] * b[i])
   }
-  neg(a, out)
+  @simdcore.neg(a, out)
   for i in 0..<n {
     assert_true(out[i] == -a[i])
   }
-  abs(a, out)
+  @simdcore.abs(a, out)
   for i in 0..<n {
     assert_true(out[i] == (if a[i] < 0 { -a[i] } else { a[i] }))
   }
-  saxpy(3, a, b, out)
+  @simdcore.saxpy(3, a, b, out)
   for i in 0..<n {
     assert_true(out[i] == 3 * a[i] + b[i])
   }
@@ -148,9 +148,9 @@ test "f64 reductions" {
     s = s + a[i]
     d = d + a[i] * b[i]
   }
-  assert_true(sum_f64(a) == s)
-  assert_true(dot_f64(a, b) == d)
-  assert_true(mean_f64(a) == s / n.to_double())
+  assert_true(@simdcore.sum_f64(a) == s)
+  assert_true(@simdcore.dot_f64(a, b) == d)
+  assert_true(@simdcore.mean_f64(a) == s / n.to_double())
 }
 
 ///|
@@ -159,31 +159,31 @@ test "f64 element-wise add/sub/mul/div/sqrt/min/max" {
   let b : FixedArray[Double] = [2.0, 3.0, 8.0, 5.0, 4.0, 6.0]
   let n = a.length()
   let out = FixedArray::make(n, 0.0)
-  add_f64(a, b, out)
+  @simdcore.add_f64(a, b, out)
   for i in 0..<n {
     assert_true(out[i] == a[i] + b[i])
   }
-  sub_f64(a, b, out)
+  @simdcore.sub_f64(a, b, out)
   for i in 0..<n {
     assert_true(out[i] == a[i] - b[i])
   }
-  mul_f64(a, b, out)
+  @simdcore.mul_f64(a, b, out)
   for i in 0..<n {
     assert_true(out[i] == a[i] * b[i])
   }
-  div_f64(a, b, out)
+  @simdcore.div_f64(a, b, out)
   for i in 0..<n {
     assert_true(out[i] == a[i] / b[i])
   }
-  sqrt_f64(a, out)
+  @simdcore.sqrt_f64(a, out)
   for i in 0..<n {
     assert_true(out[i] == a[i].sqrt())
   }
-  min_elem_f64(a, b, out)
+  @simdcore.min_elem_f64(a, b, out)
   for i in 0..<n {
     assert_true(out[i] == (if a[i] < b[i] { a[i] } else { b[i] }))
   }
-  max_elem_f64(a, b, out)
+  @simdcore.max_elem_f64(a, b, out)
   for i in 0..<n {
     assert_true(out[i] == (if a[i] > b[i] { a[i] } else { b[i] }))
   }
@@ -196,9 +196,9 @@ test "bytes_equal (Bytes)" {
   let b = b"the quick brown fox jumps"
   let c = b"the quick brown fox jump!"
   let d = b"the quick brown fox"
-  assert_true(bytes_equal(a, b))
-  assert_false(bytes_equal(a, c))
-  assert_false(bytes_equal(a, d))
+  assert_true(@simdcore.bytes_equal(a, b))
+  assert_false(@simdcore.bytes_equal(a, c))
+  assert_false(@simdcore.bytes_equal(a, d))
 }
 
 ///|
@@ -215,36 +215,38 @@ test "bytes_search / bytes_count / bytes_contains (Bytes)" {
       }
     }
   }
-  assert_true(bytes_count(data, b'a') == want_count)
-  assert_true(bytes_search(data, b'a') == Some(want_first))
-  assert_true(bytes_search(data, b'_') == Some(8))
-  assert_true(bytes_search(data, b'Q') == None)
-  assert_true(bytes_count(data, b'Q') == 0)
-  assert_true(bytes_contains(data, b'z'))
-  assert_false(bytes_contains(data, b'Q'))
+  assert_true(@simdcore.bytes_count(data, b'a') == want_count)
+  assert_true(@simdcore.bytes_search(data, b'a') == Some(want_first))
+  assert_true(@simdcore.bytes_search(data, b'_') == Some(8))
+  assert_true(@simdcore.bytes_search(data, b'Q') == None)
+  assert_true(@simdcore.bytes_count(data, b'Q') == 0)
+  assert_true(@simdcore.bytes_contains(data, b'z'))
+  assert_false(@simdcore.bytes_contains(data, b'Q'))
 }
 
 ///|
 test "bytes_is_ascii (Bytes)" {
-  assert_true(bytes_is_ascii(b"a pure ascii string, padded out past 16 bytes"))
+  assert_true(
+    @simdcore.bytes_is_ascii(b"a pure ascii string, padded out past 16 bytes"),
+  )
   // a high byte in the SIMD region (index 20).
   let hi = b"twenty ascii bytes..\xc3 then a high byte"
-  assert_false(bytes_is_ascii(hi))
+  assert_false(@simdcore.bytes_is_ascii(hi))
 }
 
 ///|
 test "ascii case ops (FixedArray in-place)" {
   let lo : FixedArray[Byte] = [b'H', b'E', b'L', b'L', b'O', b'1']
-  to_lower_ascii(lo)
+  @simdcore.to_lower_ascii(lo)
   assert_true(lo == [b'h', b'e', b'l', b'l', b'o', b'1'])
   let up : FixedArray[Byte] = [b'h', b'e', b'l', b'l', b'o', b'1']
-  to_upper_ascii(up)
+  @simdcore.to_upper_ascii(up)
   assert_true(up == [b'H', b'E', b'L', b'L', b'O', b'1'])
 }
 
 ///|
-fn make_string(n : Int, f : (Int) -> Int) -> String {
-  let arr = Array::new()
+fn make_string(n : Int32, f : (Int32) -> Int32) -> String {
+  let arr = Array()
   for i in 0..<n {
     arr.push(f(i).unsafe_to_char())
   }
@@ -255,11 +257,11 @@ fn make_string(n : Int, f : (Int) -> Int) -> String {
 test "is_ascii_string" {
   // long enough (> 16 units) to cover the SIMD chunk path + scalar tail.
   let ascii = make_string(45, fn(i) { 0x41 + i % 26 })
-  assert_true(is_ascii_string(ascii))
+  assert_true(@simdcore.is_ascii_string(ascii))
   // a non-ASCII unit at index 20, inside the SIMD region.
   let mixed = make_string(45, fn(i) { if i == 20 { 0x20AC } else { 0x41 } })
-  assert_false(is_ascii_string(mixed))
-  assert_true(is_ascii_string(""))
+  assert_false(@simdcore.is_ascii_string(mixed))
+  assert_true(@simdcore.is_ascii_string(""))
 }
 
 ///|
@@ -267,7 +269,7 @@ test "encode_utf8 (ascii fast path == core)" {
   // lengths chosen to hit 16-aligned body, body+tail, and pure tail (< 16).
   for n in [0, 5, 16, 33, 100] {
     let s = make_string(n, fn(i) { 0x41 + i % 26 })
-    assert_true(encode_utf8(s) == @utf8.encode(s[:]))
+    assert_true(@simdcore.encode_utf8(s) == @utf8.encode(s[:]))
   }
 }
 
@@ -283,16 +285,16 @@ test "encode_utf8 (non-ascii delegates to core)" {
       0x42
     }
   })
-  assert_true(encode_utf8(s) == @utf8.encode(s[:]))
+  assert_true(@simdcore.encode_utf8(s) == @utf8.encode(s[:]))
   let astral = "hello \u{1F600} world, padded out beyond sixteen units"
-  assert_true(encode_utf8(astral) == @utf8.encode(astral[:]))
+  assert_true(@simdcore.encode_utf8(astral) == @utf8.encode(astral[:]))
 }
 
 ///|
 test "encode_utf8_into" {
   let s = make_string(50, fn(i) { 0x61 + i % 26 })
   let out = FixedArray::make(64, b'\x00')
-  let written = encode_utf8_into(s, out)
+  let written = @simdcore.encode_utf8_into(s, out)
   assert_true(written == 50)
   let want = @utf8.encode(s[:])
   for i in 0..<written {
@@ -305,8 +307,8 @@ test "decode_utf8_unsafe (ascii == core)" {
   for n in [0, 5, 16, 33, 100] {
     let s = make_string(n, fn(i) { 0x41 + i % 26 })
     let bytes = @utf8.encode(s[:])
-    assert_true(decode_utf8_unsafe(bytes) == s)
-    assert_true(decode_utf8_unsafe_intrinsic(bytes) == s)
+    assert_true(@simdcore.decode_utf8_unsafe(bytes) == s)
+    assert_true(@simdcore.decode_utf8_unsafe_intrinsic(bytes) == s)
   }
 }
 
@@ -315,17 +317,20 @@ test "decode_utf8_unsafe (non-ascii == decode_lossy)" {
   // valid multi-byte UTF-8 (é, ö, ☃, 😀) padded beyond 16 bytes.
   let s = "h\u{e9}llo w\u{f6}rld \u{2603} and \u{1F600}, padded beyond sixteen"
   let bytes = @utf8.encode(s[:])
-  assert_true(decode_utf8_unsafe(bytes) == @utf8.decode_lossy(bytes[:]))
   assert_true(
-    decode_utf8_unsafe_intrinsic(bytes) == @utf8.decode_lossy(bytes[:]),
+    @simdcore.decode_utf8_unsafe(bytes) == @utf8.decode_lossy(bytes[:]),
+  )
+  assert_true(
+    @simdcore.decode_utf8_unsafe_intrinsic(bytes) ==
+    @utf8.decode_lossy(bytes[:]),
   )
   // round-trips back to the original for well-formed input.
-  assert_true(decode_utf8_unsafe(bytes) == s)
+  assert_true(@simdcore.decode_utf8_unsafe(bytes) == s)
 }
 
 ///|
-fn int_array(n : Int) -> Array[Int] {
-  let a = Array::new(capacity=n)
+fn int_array(n : Int32) -> Array[Int32] {
+  let a = Array(capacity=n)
   for i in 0..<n {
     a.push((i * 37 + 11) % 1000 - 500)
   }
@@ -335,35 +340,37 @@ fn int_array(n : Int) -> Array[Int] {
 ///|
 test "array bridge: to/of_fixedarray round trip" {
   let a = int_array(20)
-  let fa = to_fixedarray(a)
+  let fa = @simdcore.to_fixedarray(a)
   assert_true(fa.length() == 20)
-  let back = of_fixedarray(fa)
+  let back = @simdcore.of_fixedarray(fa)
   assert_true(back == a)
 }
 
 ///|
 test "array reductions == idiom" {
   let a = int_array(50)
-  assert_true(array_sum(a) == a.iter().fold(init=0, fn(x, y) { x + y }))
   assert_true(
-    array_product(int_array(6)) ==
+    @simdcore.array_sum(a) == a.iter().fold(init=0, fn(x, y) { x + y }),
+  )
+  assert_true(
+    @simdcore.array_product(int_array(6)) ==
     int_array(6).iter().fold(init=1, fn(x, y) { x * y }),
   )
-  assert_true(array_maximum(a) == a.iter().maximum())
-  assert_true(array_minimum(a) == a.iter().minimum())
+  assert_true(@simdcore.array_maximum(a) == a.iter().maximum())
+  assert_true(@simdcore.array_minimum(a) == a.iter().minimum())
   let mut nz = 0
   for i in 0..<a.length() {
     if a[i] != 0 {
       nz = nz + 1
     }
   }
-  assert_true(array_count_nonzero(a) == nz)
+  assert_true(@simdcore.array_count_nonzero(a) == nz)
   let b = int_array(50)
   let mut d = 0
   for i in 0..<a.length() {
     d = d + a[i] * b[i]
   }
-  assert_true(array_dot(a, b) == d)
+  assert_true(@simdcore.array_dot(a, b) == d)
 }
 
 ///|
@@ -371,14 +378,14 @@ test "array_sort in place == Array::sort" {
   let a = int_array(100)
   let want = a.copy()
   want.sort()
-  array_sort(a)
+  @simdcore.array_sort(a)
   assert_true(a == want)
   // edge cases
   let one = [42]
-  array_sort(one)
+  @simdcore.array_sort(one)
   assert_true(one == [42])
-  let empty : Array[Int] = []
-  array_sort(empty)
+  let empty : Array[Int32] = []
+  @simdcore.array_sort(empty)
   assert_true(empty == [])
 }
 
@@ -392,17 +399,17 @@ test "array f64 reductions == loop" {
     s = s + a[i]
     d = d + a[i] * b[i]
   }
-  assert_true(array_sum_f64(a) == s)
-  assert_true(array_dot_f64(a, b) == d)
-  assert_true(array_mean_f64(a) == s / 8.0)
+  assert_true(@simdcore.array_sum_f64(a) == s)
+  assert_true(@simdcore.array_dot_f64(a, b) == d)
+  assert_true(@simdcore.array_mean_f64(a) == s / 8.0)
 }
 
 ///|
 /// Reference: structural offsets of `{}[],:` NOT inside a string literal.
-fn json_indices_ref(s : String) -> Array[Int] {
+fn json_indices_ref(s : String) -> Array[Int32] {
   let bytes = @utf8.encode(s[:])
   let n = bytes.length()
-  let result = Array::new()
+  let result = Array()
   let mut in_string = false
   let mut escape_pending = false
   for i in 0..<n {
@@ -436,13 +443,15 @@ test "json_structural_indices vs reference" {
   ]
   for d in docs {
     let bytes = @utf8.encode(d[:])
-    assert_true(json_structural_indices(bytes) == json_indices_ref(d))
+    assert_true(@simdcore.json_structural_indices(bytes) == json_indices_ref(d))
   }
 }
 
 ///|
 test "json_structural_indices empty" {
-  assert_true(json_structural_indices(b"") == (Array::new() : Array[Int]))
+  assert_true(
+    @simdcore.json_structural_indices(b"") == (Array() : Array[Int32]),
+  )
 }
 
 ///|
@@ -450,7 +459,7 @@ test "json_classify_structural bitmap" {
   let bytes = b"{\"a\":[1,2]}"
   let words = (bytes.length() + 31) / 32
   let out = FixedArray::make(words, 0)
-  json_classify_structural(bytes, out)
+  @simdcore.json_classify_structural(bytes, out)
   for i in 0..<bytes.length() {
     let b = bytes[i].to_int()
     let want = b == 0x7B ||
@@ -473,19 +482,23 @@ test "json_structural_indices_into reuse" {
   let structural = FixedArray::make(words, 0)
   let quote = FixedArray::make(words, 0)
   let indices = FixedArray::make(n, 0)
-  let count = json_structural_indices_into(bytes, structural, quote, indices)
-  let got = Array::new()
+  let count = @simdcore.json_structural_indices_into(
+    bytes, structural, quote, indices,
+  )
+  let got = Array()
   for i in 0..<count {
     got.push(indices[i])
   }
   assert_true(got == json_indices_ref(doc))
-  let count2 = json_structural_indices_into(bytes, structural, quote, indices)
+  let count2 = @simdcore.json_structural_indices_into(
+    bytes, structural, quote, indices,
+  )
   assert_true(count2 == count)
 }
 
 ///|
 /// Reference substring search (naive) for cross-checking.
-fn ref_index_of(h : Bytes, n : Bytes) -> Int {
+fn ref_index_of(h : Bytes, n : Bytes) -> Int32 {
   let hl = h.length()
   let nl = n.length()
   if nl == 0 {
@@ -518,7 +531,7 @@ test "bytes_index_of vs reference" {
   ]
   for n in needles {
     let want = ref_index_of(h, n)
-    let got = match bytes_index_of(h, n) {
+    let got = match @simdcore.bytes_index_of(h, n) {
       Some(i) => i
       None => -1
     }
@@ -531,16 +544,17 @@ test "bytes_index_of vs reference" {
   for n in [b"aab", b"aaab", b"ab", b"aaaa"] {
     let want = ref_index_of(h2, n)
     assert_true(
-      bytes_index_of(h2, n) == (if want < 0 { None } else { Some(want) }),
+      @simdcore.bytes_index_of(h2, n) ==
+      (if want < 0 { None } else { Some(want) }),
     )
   }
-  assert_true(bytes_contains_sub(h2, b"aab"))
-  assert_false(bytes_contains_sub(h2, b"aac"))
+  assert_true(@simdcore.bytes_contains_sub(h2, b"aab"))
+  assert_false(@simdcore.bytes_contains_sub(h2, b"aac"))
   // needle longer than haystack
-  assert_true(bytes_index_of(b"hi", b"hello") == None)
+  assert_true(@simdcore.bytes_index_of(b"hi", b"hello") == None)
   // match at the very end, crossing a 16-byte boundary
   let h3 = b"0123456789abcdefNEEDLE"
-  assert_true(bytes_index_of(h3, b"NEEDLE") == Some(16))
+  assert_true(@simdcore.bytes_index_of(h3, b"NEEDLE") == Some(16))
 }
 
 ///|
@@ -556,40 +570,43 @@ test "bytes_rindex vs reference" {
       }
     }
     assert_true(
-      bytes_rindex(h, needle) == (if want < 0 { None } else { Some(want) }),
+      @simdcore.bytes_rindex(h, needle) ==
+      (if want < 0 { None } else { Some(want) }),
     )
   }
   // boundary: match only in the unaligned tail
-  assert_true(bytes_rindex(b"0123456789abcdefZ", b'Z') == Some(16))
+  assert_true(@simdcore.bytes_rindex(b"0123456789abcdefZ", b'Z') == Some(16))
   // match only in the first chunk
-  assert_true(bytes_rindex(b"Z0123456789abcdef0123456789", b'Z') == Some(0))
-  assert_true(bytes_rindex(b"", b'a') == None)
+  assert_true(
+    @simdcore.bytes_rindex(b"Z0123456789abcdef0123456789", b'Z') == Some(0),
+  )
+  assert_true(@simdcore.bytes_rindex(b"", b'a') == None)
   // last vs first occurrence differ
   let h2 = b"abcabcabc"
-  assert_true(bytes_rindex(h2, b'a') == Some(6))
-  assert_true(bytes_search(h2, b'a') == Some(0))
+  assert_true(@simdcore.bytes_rindex(h2, b'a') == Some(6))
+  assert_true(@simdcore.bytes_search(h2, b'a') == Some(0))
 }
 
 ///|
 test "option A buffer-backed variants match scalar simdcore" {
-  let a : FixedArray[Int] = FixedArray::make(300, 0)
-  let b : FixedArray[Int] = FixedArray::make(300, 0)
+  let a : FixedArray[Int32] = FixedArray::make(300, 0)
+  let b : FixedArray[Int32] = FixedArray::make(300, 0)
   for i in 0..<300 {
     a[i] = (i * 48271 + 7) % 1000 - 500
     b[i] = (i * 39916 + 3) % 1000 - 500
   }
   // sum / dot parity (value-returning)
-  assert_eq(sum_via_buffer(a), sum(a))
-  assert_eq(dot_via_buffer(a, b), dot(a, b))
+  assert_eq(@simdcore.sum_via_buffer(a), @simdcore.sum(a))
+  assert_eq(@simdcore.dot_via_buffer(a, b), @simdcore.dot(a, b))
   // sort parity — both sort in place (Unit). Compare independent copies.
-  let want : FixedArray[Int] = FixedArray::make(300, 0)
-  let got : FixedArray[Int] = FixedArray::make(300, 0)
+  let want : FixedArray[Int32] = FixedArray::make(300, 0)
+  let got : FixedArray[Int32] = FixedArray::make(300, 0)
   for i in 0..<300 {
     want[i] = a[i]
     got[i] = a[i]
   }
-  sort(want)
-  sort_via_buffer(got)
+  @simdcore.sort(want)
+  @simdcore.sort_via_buffer(got)
   for i in 0..<300 {
     assert_eq(got[i], want[i])
   }

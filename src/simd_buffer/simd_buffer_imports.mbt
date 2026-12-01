@@ -6,7 +6,7 @@
 // all four target lists and emits a tiny no-op reference per package.
 
 ///|
-fn _imports_keep_alive() -> Int {
-  let empty : FixedArray[Int] = FixedArray::make(0, 0)
+fn _imports_keep_alive() -> Int32 {
+  let empty : FixedArray[Int32] = FixedArray::make(0, 0)
   @simdcodec.base64_encoded_len(0) + @internal.scalar_sum(empty)
 }

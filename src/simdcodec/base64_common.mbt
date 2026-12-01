@@ -6,7 +6,7 @@
 
 ///|
 /// Compute the encoded length (with padding) for an input of `n` bytes.
-pub fn base64_encoded_len(n : Int) -> Int {
+pub fn base64_encoded_len(n : Int32) -> Int32 {
   (n + 2) / 3 * 4
 }
 
@@ -14,14 +14,14 @@ pub fn base64_encoded_len(n : Int) -> Int {
 /// Compute the expected decoded length of a Base64-encoded buffer of `n`
 /// bytes that ends in `pad` `=` characters. Caller must have validated that
 /// `n` is a multiple of 4 and `pad` is 0, 1, or 2.
-pub fn base64_decoded_len(n : Int, pad : Int) -> Int {
+pub fn base64_decoded_len(n : Int32, pad : Int32) -> Int32 {
   n / 4 * 3 - pad
 }
 
 ///|
 /// Count trailing `=` padding bytes (0, 1, or 2). Caller has validated that
 /// the input length is a multiple of 4.
-pub fn base64_count_padding(input : FixedArray[Byte]) -> Int {
+pub fn base64_count_padding(input : FixedArray[Byte]) -> Int32 {
   let n = input.length()
   if n == 0 {
     return 0

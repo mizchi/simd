@@ -11,8 +11,8 @@
 fn imp_rgb_to_rgba(
   src : Bytes,
   out : FixedArray[Byte],
-  npix : Int,
-  alpha : Int,
+  npix : Int32,
+  alpha : Int32,
 ) -> Unit {
   let a = alpha.to_byte()
   for i in 0..<npix {
@@ -24,7 +24,11 @@ fn imp_rgb_to_rgba(
 }
 
 ///|
-fn imp_rgba_to_grayscale(src : Bytes, out : FixedArray[Byte], n : Int) -> Unit {
+fn imp_rgba_to_grayscale(
+  src : Bytes,
+  out : FixedArray[Byte],
+  n : Int32,
+) -> Unit {
   for i in 0..<n {
     let r = src[i * 4].to_int()
     let g = src[i * 4 + 1].to_int()
@@ -34,28 +38,44 @@ fn imp_rgba_to_grayscale(src : Bytes, out : FixedArray[Byte], n : Int) -> Unit {
 }
 
 ///|
-fn imp_channel_extract_0(src : Bytes, out : FixedArray[Byte], n : Int) -> Unit {
+fn imp_channel_extract_0(
+  src : Bytes,
+  out : FixedArray[Byte],
+  n : Int32,
+) -> Unit {
   for i in 0..<n {
     out[i] = src[i * 4]
   }
 }
 
 ///|
-fn imp_channel_extract_1(src : Bytes, out : FixedArray[Byte], n : Int) -> Unit {
+fn imp_channel_extract_1(
+  src : Bytes,
+  out : FixedArray[Byte],
+  n : Int32,
+) -> Unit {
   for i in 0..<n {
     out[i] = src[i * 4 + 1]
   }
 }
 
 ///|
-fn imp_channel_extract_2(src : Bytes, out : FixedArray[Byte], n : Int) -> Unit {
+fn imp_channel_extract_2(
+  src : Bytes,
+  out : FixedArray[Byte],
+  n : Int32,
+) -> Unit {
   for i in 0..<n {
     out[i] = src[i * 4 + 2]
   }
 }
 
 ///|
-fn imp_channel_extract_3(src : Bytes, out : FixedArray[Byte], n : Int) -> Unit {
+fn imp_channel_extract_3(
+  src : Bytes,
+  out : FixedArray[Byte],
+  n : Int32,
+) -> Unit {
   for i in 0..<n {
     out[i] = src[i * 4 + 3]
   }
@@ -68,7 +88,7 @@ fn imp_channel_merge(
   b : Bytes,
   a : Bytes,
   out : FixedArray[Byte],
-  n : Int,
+  n : Int32,
 ) -> Unit {
   for i in 0..<n {
     out[i * 4] = r[i]
@@ -83,9 +103,9 @@ fn imp_lerp(
   a : Bytes,
   b : Bytes,
   out : FixedArray[Byte],
-  len : Int,
-  inv_t : Int,
-  t : Int,
+  len : Int32,
+  inv_t : Int32,
+  t : Int32,
 ) -> Unit {
   for i in 0..<len {
     let av = a[i].to_int()
@@ -97,9 +117,9 @@ fn imp_lerp(
 ///|
 fn imp_alpha_blend_solid(
   dst : FixedArray[Byte],
-  nbytes_full : Int,
-  inv_a : Int,
-  src_packed : Int,
+  nbytes_full : Int32,
+  inv_a : Int32,
+  src_packed : Int32,
 ) -> Unit {
   let chans = [
     src_packed & 0xFF,

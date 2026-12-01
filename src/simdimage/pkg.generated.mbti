@@ -4,13 +4,13 @@ package "mizchi/simd/src/simdimage"
 // Values
 pub fn alpha_blend_solid(FixedArray[Byte], Byte, Byte, Byte, Byte) -> Unit
 
-pub fn channel_extract(Bytes, Int, FixedArray[Byte]) -> Unit
+pub fn channel_extract(Bytes, Int32, FixedArray[Byte]) -> Unit
 
 pub fn channel_merge(Bytes, Bytes, Bytes, Bytes, FixedArray[Byte]) -> Unit
 
-pub fn histogram(Bytes, FixedArray[Int]) -> Unit
+pub fn histogram(Bytes, FixedArray[Int32]) -> Unit
 
-pub fn lerp(Bytes, Bytes, Int, FixedArray[Byte]) -> Unit
+pub fn lerp(Bytes, Bytes, Int32, FixedArray[Byte]) -> Unit
 
 pub fn rgb_to_rgba(Bytes, Byte, FixedArray[Byte]) -> Unit
 
@@ -23,4 +23,3 @@ pub fn rgba_to_grayscale(Bytes, FixedArray[Byte]) -> Unit
 // Type aliases
 
 // Traits
-

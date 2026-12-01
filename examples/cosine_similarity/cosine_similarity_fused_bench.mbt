@@ -5,8 +5,8 @@ test "bench/cosine_similarity 1024-dim fused" (bb : @bench.T) {
   let n = 1024
   let a = FixedArray::make(n, 0.0)
   let b = FixedArray::make(n, 0.0)
-  let mut seed_a : UInt = 0xA11CE000U
-  let mut seed_b : UInt = 0xB0B0B0B0U
+  let mut seed_a : UInt32 = 0xA11CE000U
+  let mut seed_b : UInt32 = 0xB0B0B0B0U
   for i in 0..<n {
     seed_a = seed_a * 1103515245U + 12345U
     seed_b = seed_b * 1103515245U + 67890U
@@ -26,8 +26,8 @@ test "bench/cosine_similarity 4096-dim fused" (bb : @bench.T) {
   let n = 4096
   let a = FixedArray::make(n, 0.0)
   let b = FixedArray::make(n, 0.0)
-  let mut seed_a : UInt = 0xA11CE000U
-  let mut seed_b : UInt = 0xB0B0B0B0U
+  let mut seed_a : UInt32 = 0xA11CE000U
+  let mut seed_b : UInt32 = 0xB0B0B0B0U
   for i in 0..<n {
     seed_a = seed_a * 1103515245U + 12345U
     seed_b = seed_b * 1103515245U + 67890U

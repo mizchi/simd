@@ -10,7 +10,7 @@ pub fn mean_f64(arr : FixedArray[Double]) -> Double {
 ///|
 /// 2nd pass for variance: sum((arr[i] - mu)^2) using f64x2 fused-mul accumulator.
 #borrow(arr)
-fn var_f64_pass2(arr : FixedArray[Double], len : Int, mu : Double) -> Double =
+fn var_f64_pass2(arr : FixedArray[Double], len : Int32, mu : Double) -> Double =
   #|(func (param i32) (param i32) (param f64) (result f64) (local i32) (local i32) (local f64) (local f64) (local v128) (local v128) (local v128) local.get 2 f64x2.splat local.set 7 i32.const 0 f64.convert_i32_s f64x2.splat local.set 8 local.get 1 i32.const 1 i32.shr_s i32.const 1 i32.shl local.set 4 block loop local.get 3 local.get 4 i32.ge_s br_if 1 local.get 8 local.get 0 local.get 3 i32.const 3 i32.shl i32.add v128.load local.get 7 f64x2.sub local.tee 9 local.get 9 f64x2.mul f64x2.add local.set 8 local.get 3 i32.const 2 i32.add local.set 3 br 0 end end local.get 8 f64x2.extract_lane 0 local.get 8 f64x2.extract_lane 1 f64.add local.set 6 block loop local.get 3 local.get 1 i32.ge_s br_if 1 local.get 6 local.get 0 local.get 3 i32.const 3 i32.shl i32.add f64.load local.get 2 f64.sub local.tee 5 local.get 5 f64.mul f64.add local.set 6 local.get 3 i32.const 1 i32.add local.set 3 br 0 end end local.get 6)
 
 ///|
@@ -29,10 +29,10 @@ pub fn var_f64(arr : FixedArray[Double]) -> Double {
 #borrow(a, b)
 fn dot_f64_range(
   a : FixedArray[Double],
-  a_off : Int,
+  a_off : Int32,
   b : FixedArray[Double],
-  b_off : Int,
-  k : Int,
+  b_off : Int32,
+  k : Int32,
 ) -> Double =
   #|(func (param i32) (param i32) (param i32) (param i32) (param i32) (result f64) (local i32) (local i32) (local f64) (local v128) i32.const 0 f64.convert_i32_s f64x2.splat local.set 8 local.get 4 i32.const 1 i32.shr_s i32.const 1 i32.shl local.set 6 block loop local.get 5 local.get 6 i32.ge_s br_if 1 local.get 8 local.get 0 local.get 1 local.get 5 i32.add i32.const 3 i32.shl i32.add v128.load local.get 2 local.get 3 local.get 5 i32.add i32.const 3 i32.shl i32.add v128.load f64x2.mul f64x2.add local.set 8 local.get 5 i32.const 2 i32.add local.set 5 br 0 end end local.get 8 f64x2.extract_lane 0 local.get 8 f64x2.extract_lane 1 f64.add local.set 7 block loop local.get 5 local.get 4 i32.ge_s br_if 1 local.get 7 local.get 0 local.get 1 local.get 5 i32.add i32.const 3 i32.shl i32.add f64.load local.get 2 local.get 3 local.get 5 i32.add i32.const 3 i32.shl i32.add f64.load f64.mul f64.add local.set 7 local.get 5 i32.const 1 i32.add local.set 5 br 0 end end local.get 7)
 
@@ -43,9 +43,9 @@ pub fn matmul_f64(
   a : FixedArray[Double],
   b_t : FixedArray[Double],
   c : FixedArray[Double],
-  m : Int,
-  k : Int,
-  n : Int,
+  m : Int32,
+  k : Int32,
+  n : Int32,
 ) -> Unit {
   if m == 0 || n == 0 {
     return
@@ -63,8 +63,8 @@ pub fn gemv_f64(
   a : FixedArray[Double],
   x : FixedArray[Double],
   y : FixedArray[Double],
-  m : Int,
-  n : Int,
+  m : Int32,
+  n : Int32,
 ) -> Unit {
   if m == 0 {
     return
@@ -81,11 +81,11 @@ pub fn gemv_f64(
 #borrow(a, out)
 fn transpose_2x2_block_f64(
   a : FixedArray[Double],
-  in_off : Int,
+  in_off : Int32,
   out : FixedArray[Double],
-  out_off : Int,
-  n : Int,
-  m : Int,
+  out_off : Int32,
+  n : Int32,
+  m : Int32,
 ) -> Unit =
   #|(func (param i32) (param i32) (param i32) (param i32) (param i32) (param i32) (local v128) (local v128) local.get 0 local.get 1 i32.const 3 i32.shl i32.add v128.load local.set 6 local.get 0 local.get 1 local.get 4 i32.add i32.const 3 i32.shl i32.add v128.load local.set 7 local.get 2 local.get 3 i32.const 3 i32.shl i32.add local.get 6 local.get 7 i8x16.shuffle 0 1 2 3 4 5 6 7 16 17 18 19 20 21 22 23 v128.store local.get 2 local.get 3 local.get 5 i32.add i32.const 3 i32.shl i32.add local.get 6 local.get 7 i8x16.shuffle 8 9 10 11 12 13 14 15 24 25 26 27 28 29 30 31 v128.store)
 
@@ -95,8 +95,8 @@ fn transpose_2x2_block_f64(
 pub fn transpose_f64(
   a : FixedArray[Double],
   out : FixedArray[Double],
-  m : Int,
-  n : Int,
+  m : Int32,
+  n : Int32,
 ) -> Unit {
   if m > 0 && n > 0 && m % 2 == 0 && n % 2 == 0 {
     for i = 0; i < m; i = i + 2 {
@@ -115,7 +115,7 @@ fn add_f64_v128(
   a : FixedArray[Double],
   b : FixedArray[Double],
   out : FixedArray[Double],
-  len : Int,
+  len : Int32,
 ) -> Unit =
   #|(func (param i32) (param i32) (param i32) (param i32) (local i32) (local i32) local.get 3 i32.const 1 i32.shr_s i32.const 1 i32.shl local.set 5 block loop local.get 4 local.get 5 i32.ge_s br_if 1 local.get 2 local.get 4 i32.const 3 i32.shl i32.add local.get 0 local.get 4 i32.const 3 i32.shl i32.add v128.load local.get 1 local.get 4 i32.const 3 i32.shl i32.add v128.load f64x2.add v128.store local.get 4 i32.const 2 i32.add local.set 4 br 0 end end block loop local.get 4 local.get 3 i32.ge_s br_if 1 local.get 2 local.get 4 i32.const 3 i32.shl i32.add local.get 0 local.get 4 i32.const 3 i32.shl i32.add f64.load local.get 1 local.get 4 i32.const 3 i32.shl i32.add f64.load f64.add f64.store local.get 4 i32.const 1 i32.add local.set 4 br 0 end end)
 
@@ -138,7 +138,7 @@ fn sub_f64_v128(
   a : FixedArray[Double],
   b : FixedArray[Double],
   out : FixedArray[Double],
-  len : Int,
+  len : Int32,
 ) -> Unit =
   #|(func (param i32) (param i32) (param i32) (param i32) (local i32) (local i32) local.get 3 i32.const 1 i32.shr_s i32.const 1 i32.shl local.set 5 block loop local.get 4 local.get 5 i32.ge_s br_if 1 local.get 2 local.get 4 i32.const 3 i32.shl i32.add local.get 0 local.get 4 i32.const 3 i32.shl i32.add v128.load local.get 1 local.get 4 i32.const 3 i32.shl i32.add v128.load f64x2.sub v128.store local.get 4 i32.const 2 i32.add local.set 4 br 0 end end block loop local.get 4 local.get 3 i32.ge_s br_if 1 local.get 2 local.get 4 i32.const 3 i32.shl i32.add local.get 0 local.get 4 i32.const 3 i32.shl i32.add f64.load local.get 1 local.get 4 i32.const 3 i32.shl i32.add f64.load f64.sub f64.store local.get 4 i32.const 1 i32.add local.set 4 br 0 end end)
 
@@ -161,7 +161,7 @@ fn mul_f64_v128(
   a : FixedArray[Double],
   b : FixedArray[Double],
   out : FixedArray[Double],
-  len : Int,
+  len : Int32,
 ) -> Unit =
   #|(func (param i32) (param i32) (param i32) (param i32) (local i32) (local i32) local.get 3 i32.const 1 i32.shr_s i32.const 1 i32.shl local.set 5 block loop local.get 4 local.get 5 i32.ge_s br_if 1 local.get 2 local.get 4 i32.const 3 i32.shl i32.add local.get 0 local.get 4 i32.const 3 i32.shl i32.add v128.load local.get 1 local.get 4 i32.const 3 i32.shl i32.add v128.load f64x2.mul v128.store local.get 4 i32.const 2 i32.add local.set 4 br 0 end end block loop local.get 4 local.get 3 i32.ge_s br_if 1 local.get 2 local.get 4 i32.const 3 i32.shl i32.add local.get 0 local.get 4 i32.const 3 i32.shl i32.add f64.load local.get 1 local.get 4 i32.const 3 i32.shl i32.add f64.load f64.mul f64.store local.get 4 i32.const 1 i32.add local.set 4 br 0 end end)
 
@@ -184,7 +184,7 @@ fn div_f64_v128(
   a : FixedArray[Double],
   b : FixedArray[Double],
   out : FixedArray[Double],
-  len : Int,
+  len : Int32,
 ) -> Unit =
   #|(func (param i32) (param i32) (param i32) (param i32) (local i32) (local i32) local.get 3 i32.const 1 i32.shr_s i32.const 1 i32.shl local.set 5 block loop local.get 4 local.get 5 i32.ge_s br_if 1 local.get 2 local.get 4 i32.const 3 i32.shl i32.add local.get 0 local.get 4 i32.const 3 i32.shl i32.add v128.load local.get 1 local.get 4 i32.const 3 i32.shl i32.add v128.load f64x2.div v128.store local.get 4 i32.const 2 i32.add local.set 4 br 0 end end block loop local.get 4 local.get 3 i32.ge_s br_if 1 local.get 2 local.get 4 i32.const 3 i32.shl i32.add local.get 0 local.get 4 i32.const 3 i32.shl i32.add f64.load local.get 1 local.get 4 i32.const 3 i32.shl i32.add f64.load f64.div f64.store local.get 4 i32.const 1 i32.add local.set 4 br 0 end end)
 
@@ -206,7 +206,7 @@ pub fn div_f64(
 fn sqrt_f64_v128(
   a : FixedArray[Double],
   out : FixedArray[Double],
-  len : Int,
+  len : Int32,
 ) -> Unit =
   #|(func (param i32) (param i32) (param i32) (local i32) (local i32) local.get 2 i32.const 1 i32.shr_s i32.const 1 i32.shl local.set 4 block loop local.get 3 local.get 4 i32.ge_s br_if 1 local.get 1 local.get 3 i32.const 3 i32.shl i32.add local.get 0 local.get 3 i32.const 3 i32.shl i32.add v128.load f64x2.sqrt v128.store local.get 3 i32.const 2 i32.add local.set 3 br 0 end end block loop local.get 3 local.get 2 i32.ge_s br_if 1 local.get 1 local.get 3 i32.const 3 i32.shl i32.add local.get 0 local.get 3 i32.const 3 i32.shl i32.add f64.load f64.sqrt f64.store local.get 3 i32.const 1 i32.add local.set 3 br 0 end end)
 
@@ -225,7 +225,7 @@ fn min_elem_f64_v128(
   a : FixedArray[Double],
   b : FixedArray[Double],
   out : FixedArray[Double],
-  len : Int,
+  len : Int32,
 ) -> Unit =
   #|(func (param i32) (param i32) (param i32) (param i32) (local i32) (local i32) local.get 3 i32.const 1 i32.shr_s i32.const 1 i32.shl local.set 5 block loop local.get 4 local.get 5 i32.ge_s br_if 1 local.get 2 local.get 4 i32.const 3 i32.shl i32.add local.get 0 local.get 4 i32.const 3 i32.shl i32.add v128.load local.get 1 local.get 4 i32.const 3 i32.shl i32.add v128.load f64x2.min v128.store local.get 4 i32.const 2 i32.add local.set 4 br 0 end end block loop local.get 4 local.get 3 i32.ge_s br_if 1 local.get 2 local.get 4 i32.const 3 i32.shl i32.add local.get 0 local.get 4 i32.const 3 i32.shl i32.add f64.load local.get 1 local.get 4 i32.const 3 i32.shl i32.add f64.load local.get 0 local.get 4 i32.const 3 i32.shl i32.add f64.load local.get 1 local.get 4 i32.const 3 i32.shl i32.add f64.load f64.lt select f64.store local.get 4 i32.const 1 i32.add local.set 4 br 0 end end)
 
@@ -248,7 +248,7 @@ fn max_elem_f64_v128(
   a : FixedArray[Double],
   b : FixedArray[Double],
   out : FixedArray[Double],
-  len : Int,
+  len : Int32,
 ) -> Unit =
   #|(func (param i32) (param i32) (param i32) (param i32) (local i32) (local i32) local.get 3 i32.const 1 i32.shr_s i32.const 1 i32.shl local.set 5 block loop local.get 4 local.get 5 i32.ge_s br_if 1 local.get 2 local.get 4 i32.const 3 i32.shl i32.add local.get 0 local.get 4 i32.const 3 i32.shl i32.add v128.load local.get 1 local.get 4 i32.const 3 i32.shl i32.add v128.load f64x2.max v128.store local.get 4 i32.const 2 i32.add local.set 4 br 0 end end block loop local.get 4 local.get 3 i32.ge_s br_if 1 local.get 2 local.get 4 i32.const 3 i32.shl i32.add local.get 0 local.get 4 i32.const 3 i32.shl i32.add f64.load local.get 1 local.get 4 i32.const 3 i32.shl i32.add f64.load local.get 0 local.get 4 i32.const 3 i32.shl i32.add f64.load local.get 1 local.get 4 i32.const 3 i32.shl i32.add f64.load f64.gt select f64.store local.get 4 i32.const 1 i32.add local.set 4 br 0 end end)
 
@@ -269,7 +269,7 @@ pub fn max_elem_f64(
 /// sum reduce: splat(0.0) accumulator via i32.const 0 + f64.convert_i32_s,
 /// since the Dwarfsm parser may not accept `f64.const` literals.
 #borrow(arr)
-fn sum_f64_v128(arr : FixedArray[Double], len : Int) -> Double =
+fn sum_f64_v128(arr : FixedArray[Double], len : Int32) -> Double =
   #|(func (param i32) (param i32) (result f64) (local i32) (local i32) (local f64) (local v128) i32.const 0 f64.convert_i32_s f64x2.splat local.set 5 local.get 1 i32.const 1 i32.shr_s i32.const 1 i32.shl local.set 3 block loop local.get 2 local.get 3 i32.ge_s br_if 1 local.get 5 local.get 0 local.get 2 i32.const 3 i32.shl i32.add v128.load f64x2.add local.set 5 local.get 2 i32.const 2 i32.add local.set 2 br 0 end end local.get 5 f64x2.extract_lane 0 local.get 5 f64x2.extract_lane 1 f64.add local.set 4 block loop local.get 2 local.get 1 i32.ge_s br_if 1 local.get 4 local.get 0 local.get 2 i32.const 3 i32.shl i32.add f64.load f64.add local.set 4 local.get 2 i32.const 1 i32.add local.set 2 br 0 end end local.get 4)
 
 ///|
@@ -287,7 +287,7 @@ pub fn sum_f64(arr : FixedArray[Double]) -> Double {
 /// Caller guarantees `len >= 1`.
 /// Locals: 2 = i, 3 = vend, 4 = acc_s (f64), 5 = acc (v128).
 #borrow(arr)
-fn max_f64_v128(arr : FixedArray[Double], len : Int) -> Double =
+fn max_f64_v128(arr : FixedArray[Double], len : Int32) -> Double =
   #|(func (param i32) (param i32) (result f64) (local i32) (local i32) (local f64) (local v128) local.get 0 f64.load f64x2.splat local.set 5 local.get 1 i32.const 1 i32.shr_s i32.const 1 i32.shl local.set 3 block loop local.get 2 local.get 3 i32.ge_s br_if 1 local.get 5 local.get 0 local.get 2 i32.const 3 i32.shl i32.add v128.load f64x2.max local.set 5 local.get 2 i32.const 2 i32.add local.set 2 br 0 end end local.get 5 f64x2.extract_lane 0 local.get 5 f64x2.extract_lane 1 local.get 5 f64x2.extract_lane 0 local.get 5 f64x2.extract_lane 1 f64.gt select local.set 4 block loop local.get 2 local.get 1 i32.ge_s br_if 1 local.get 4 local.get 0 local.get 2 i32.const 3 i32.shl i32.add f64.load local.get 4 local.get 0 local.get 2 i32.const 3 i32.shl i32.add f64.load f64.gt select local.set 4 local.get 2 i32.const 1 i32.add local.set 2 br 0 end end local.get 4)
 
 ///|
@@ -303,7 +303,7 @@ pub fn max_f64(arr : FixedArray[Double]) -> Double {
 /// Horizontal min — same shape as `max_f64_v128` with `f64x2.min` / `f64.lt`.
 /// Caller guarantees `len >= 1`.
 #borrow(arr)
-fn min_f64_v128(arr : FixedArray[Double], len : Int) -> Double =
+fn min_f64_v128(arr : FixedArray[Double], len : Int32) -> Double =
   #|(func (param i32) (param i32) (result f64) (local i32) (local i32) (local f64) (local v128) local.get 0 f64.load f64x2.splat local.set 5 local.get 1 i32.const 1 i32.shr_s i32.const 1 i32.shl local.set 3 block loop local.get 2 local.get 3 i32.ge_s br_if 1 local.get 5 local.get 0 local.get 2 i32.const 3 i32.shl i32.add v128.load f64x2.min local.set 5 local.get 2 i32.const 2 i32.add local.set 2 br 0 end end local.get 5 f64x2.extract_lane 0 local.get 5 f64x2.extract_lane 1 local.get 5 f64x2.extract_lane 0 local.get 5 f64x2.extract_lane 1 f64.lt select local.set 4 block loop local.get 2 local.get 1 i32.ge_s br_if 1 local.get 4 local.get 0 local.get 2 i32.const 3 i32.shl i32.add f64.load local.get 4 local.get 0 local.get 2 i32.const 3 i32.shl i32.add f64.load f64.lt select local.set 4 local.get 2 i32.const 1 i32.add local.set 2 br 0 end end local.get 4)
 
 ///|
@@ -320,7 +320,7 @@ pub fn min_f64(arr : FixedArray[Double]) -> Double {
 fn simd_dot_f64_v128(
   a : FixedArray[Double],
   b : FixedArray[Double],
-  len : Int,
+  len : Int32,
 ) -> Double =
   #|(func (param i32) (param i32) (param i32) (result f64) (local i32) (local i32) (local f64) (local v128) i32.const 0 f64.convert_i32_s f64x2.splat local.set 6 local.get 2 i32.const 1 i32.shr_s i32.const 1 i32.shl local.set 4 block loop local.get 3 local.get 4 i32.ge_s br_if 1 local.get 6 local.get 0 local.get 3 i32.const 3 i32.shl i32.add v128.load local.get 1 local.get 3 i32.const 3 i32.shl i32.add v128.load f64x2.mul f64x2.add local.set 6 local.get 3 i32.const 2 i32.add local.set 3 br 0 end end local.get 6 f64x2.extract_lane 0 local.get 6 f64x2.extract_lane 1 f64.add local.set 5 block loop local.get 3 local.get 2 i32.ge_s br_if 1 local.get 5 local.get 0 local.get 3 i32.const 3 i32.shl i32.add f64.load local.get 1 local.get 3 i32.const 3 i32.shl i32.add f64.load f64.mul f64.add local.set 5 local.get 3 i32.const 1 i32.add local.set 3 br 0 end end local.get 5)
 

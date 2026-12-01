@@ -10,7 +10,7 @@ extern "C" fn mb_sha256_x4_ffi(
   m1 : Bytes,
   m2 : Bytes,
   m3 : Bytes,
-  n : Int,
+  n : Int32,
   out : FixedArray[Byte],
 ) -> Unit = "mb_sha256_x4"
 
@@ -21,7 +21,7 @@ extern "C" fn mb_sha1_x4_ffi(
   m1 : Bytes,
   m2 : Bytes,
   m3 : Bytes,
-  n : Int,
+  n : Int32,
   out : FixedArray[Byte],
 ) -> Unit = "mb_sha1_x4"
 
@@ -54,7 +54,7 @@ extern "C" fn mb_md5_x4_ffi(
   m1 : Bytes,
   m2 : Bytes,
   m3 : Bytes,
-  n : Int,
+  n : Int32,
   out : FixedArray[Byte],
 ) -> Unit = "mb_md5_x4"
 
@@ -74,7 +74,7 @@ fn imp_md5_x4_eq(
 extern "C" fn mb_sha512_x2_ffi(
   m0 : Bytes,
   m1 : Bytes,
-  n : Int,
+  n : Int32,
   out : FixedArray[Byte],
 ) -> Unit = "mb_sha512_x2"
 

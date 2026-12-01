@@ -34,12 +34,12 @@ let h512_iv : FixedArray[UInt64] = [
 ]
 
 ///|
-fn rotr64(x : UInt64, n : Int) -> UInt64 {
+fn rotr64(x : UInt64, n : Int32) -> UInt64 {
   (x >> n) | (x << (64 - n))
 }
 
 ///|
-fn load_be_u64(buf : FixedArray[Byte], off : Int) -> UInt64 {
+fn load_be_u64(buf : FixedArray[Byte], off : Int32) -> UInt64 {
   (buf[off].to_uint64() << 56) |
   (buf[off + 1].to_uint64() << 48) |
   (buf[off + 2].to_uint64() << 40) |
@@ -53,7 +53,7 @@ fn load_be_u64(buf : FixedArray[Byte], off : Int) -> UInt64 {
 ///|
 /// Padded length for SHA-512: 0x80 + zero fill + 16-byte big-endian bit
 /// length, to a multiple of 128.
-fn sha512_padded_len(n : Int) -> Int {
+fn sha512_padded_len(n : Int32) -> Int32 {
   (n + 16) / 128 * 128 + 128
 }
 
@@ -151,7 +151,7 @@ pub fn sha512_hex(data : Bytes) -> String {
 
 ///|
 /// Write the 64-byte SHA-512 digest of `data` into `out[off, off+64)`.
-fn sha512_into(data : Bytes, out : FixedArray[Byte], off : Int) -> Unit {
+fn sha512_into(data : Bytes, out : FixedArray[Byte], off : Int32) -> Unit {
   let d = sha512_scalar(data)
   for i in 0..<64 {
     out[off + i] = d[i]

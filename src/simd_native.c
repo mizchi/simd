@@ -12,6 +12,11 @@
     #define USE_NEON 1
   #elif defined(__SSE2__)
     #include <emmintrin.h>
+    #if defined(__SSE4_1__)
+      #include <smmintrin.h>
+    #elif defined(__SSSE3__)
+      #include <tmmintrin.h>
+    #endif
     #define USE_SSE2 1
   #endif
 #endif

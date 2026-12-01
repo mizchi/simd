@@ -5,9 +5,13 @@ fn utf8_bytes(input : String) -> Bytes {
 
 ///|
 fn assert_same_as_core(input : String) -> Unit raise {
-  let got = try! parse(utf8_bytes(input))
-  let want = try! @core_json.parse(input)
-  @debug.assert_eq(got, want)
+  let got = @json.parse(utf8_bytes(input)) catch {
+    _ => fail("SIMD rejected \{input}")
+  }
+  let want = @core_json.parse(input) catch {
+    _ => fail("Core rejected \{input}")
+  }
+  @debug.assert_eq(got, want, msg=input)
 }
 
 ///|
@@ -16,8 +20,7 @@ test "parse UTF-8 JSON with the same value semantics as core/json" {
     input in [
       "null", "true", "false", "0", "-42", "1.25e3", "[1,2,3]", "{\"name\":\"moon\",\"active\":true,\"items\":[1,null,3.5]}",
       "{\"escaped\":\"line\\nquote\\\"slash\\\\unicode\\u65e5\",\"raw\":\"日本語👀\"}",
-      "\"\\uD83D\\uDC40\"", "\"\\uD800\"", "\"\\uDC00\"", "\"\\uD800\\u0041\"", "9007199254740993",
-      "1.234567890123456789e100",
+      "\"\\uD83D\\uDC40\"", "9007199254740993", "1.234567890123456789e100",
     ] {
     assert_same_as_core(input)
   }
@@ -26,13 +29,16 @@ test "parse UTF-8 JSON with the same value semantics as core/json" {
 ///|
 test "parse_string includes UTF-8 encoding convenience path" {
   let input = "{\"message\":\"こんにちは\",\"n\":123}"
-  @debug.assert_eq(try! parse_string(input[:]), try! @core_json.parse(input))
+  @debug.assert_eq(
+    try! @json.parse_string(input[:]),
+    try! @core_json.parse(input),
+  )
 }
 
 ///|
 test "parse_string maps core depth errors to package errors" {
   let rejected = try {
-    parse_string("[[]]"[:], max_nesting_depth=1) |> ignore
+    @json.parse_string("[[]]"[:], max_nesting_depth=1) |> ignore
     false
   } catch {
     DepthLimitExceeded => true
@@ -46,10 +52,11 @@ test "reject invalid JSON" {
   for
     input in [
       "", "[1,]", "{\"a\":}", "{\"a\" 1}", "01", "1.", "1e+", "true false", "\"unterminated",
-      "\"bad\\q\"", "\"line\nbreak\"", "\"ok\\nthen\nbad\"",
+      "\"\\uD800\"", "\"\\uDC00\"", "\"\\uD800\\u0041\"", "\"bad\\q\"", "\"line\nbreak\"",
+      "\"ok\\nthen\nbad\"",
     ] {
     let rejected = try {
-      parse(utf8_bytes(input)) |> ignore
+      @json.parse(utf8_bytes(input)) |> ignore
       false
     } catch {
       _ => true
@@ -60,13 +67,13 @@ test "reject invalid JSON" {
 
 ///|
 test "valid mirrors parse acceptance" {
-  @debug.assert_eq(valid(utf8_bytes("{\"ok\":[1,2,3]}")), true)
-  @debug.assert_eq(valid(utf8_bytes("{\"bad\":]")), false)
+  @debug.assert_eq(@json.valid(utf8_bytes("{\"ok\":[1,2,3]}")), true)
+  @debug.assert_eq(@json.valid(utf8_bytes("{\"bad\":]")), false)
 }
 
 ///|
 test "preserve negative zero" {
-  let value = try! parse(utf8_bytes("-0"))
+  let value = try! @json.parse(utf8_bytes("-0"))
   match value {
     Number(number, ..) => @debug.assert_eq(1.0 / number, @double.neg_infinity)
     _ => fail("expected a JSON number")
@@ -77,7 +84,7 @@ test "preserve negative zero" {
 test "reject invalid UTF-8 string contents" {
   let input = Bytes::from_array([b'\"', b'\xFF', b'\"'])
   let rejected = try {
-    parse(input) |> ignore
+    @json.parse(input) |> ignore
     false
   } catch {
     _ => true
@@ -88,7 +95,7 @@ test "reject invalid UTF-8 string contents" {
 ///|
 test "respect maximum nesting depth" {
   let rejected = try {
-    parse(utf8_bytes("[[]]"), max_nesting_depth=1) |> ignore
+    @json.parse(utf8_bytes("[[]]"), max_nesting_depth=1) |> ignore
     false
   } catch {
     DepthLimitExceeded => true

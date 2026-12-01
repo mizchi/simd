@@ -24,7 +24,7 @@ let encode_table : FixedArray[Byte] = {
 ///|
 /// Inverse table: ASCII byte → 6-bit value, or `INVALID` if the byte is not
 /// part of the Base64 alphabet. Size 256.
-let decode_table : FixedArray[Int] = {
+let decode_table : FixedArray[Int32] = {
   let t = FixedArray::make(256, INVALID_MARKER)
   for i in 0..<64 {
     t[encode_table[i].to_int()] = i
@@ -35,7 +35,7 @@ let decode_table : FixedArray[Int] = {
 ///|
 /// Sentinel for "not a Base64 character" in `decode_table`. Picked as a value
 /// outside the 0..63 range so callers can branch on `< 0`.
-const INVALID_MARKER : Int = -1
+const INVALID_MARKER : Int32 = -1
 
 ///|
 /// Scalar Base64 base64_encode. `out` must have at least `base64_encoded_len(input.length())`
@@ -78,7 +78,7 @@ fn scalar_encode(input : FixedArray[Byte], out : FixedArray[Byte]) -> Unit {
 /// Scalar Base64 base64_decode. Returns the number of bytes written, or `None` on
 /// invalid input. `out` must have at least `base64_decoded_len(input.length(), pad)`
 /// bytes; `input.length()` must be a multiple of 4.
-fn scalar_decode(input : FixedArray[Byte], out : FixedArray[Byte]) -> Int? {
+fn scalar_decode(input : FixedArray[Byte], out : FixedArray[Byte]) -> Int32? {
   let n = input.length()
   if n == 0 {
     return Some(0)

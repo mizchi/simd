@@ -2,19 +2,19 @@
 package "mizchi/simd/src/simdcodec"
 
 // Values
-pub fn base64_count_padding(FixedArray[Byte]) -> Int
+pub fn base64_count_padding(FixedArray[Byte]) -> Int32
 
 pub fn base64_decode(FixedArray[Byte]) -> FixedArray[Byte]?
 
-pub fn base64_decode_into(FixedArray[Byte], FixedArray[Byte]) -> Int?
+pub fn base64_decode_into(FixedArray[Byte], FixedArray[Byte]) -> Int32?
 
-pub fn base64_decoded_len(Int, Int) -> Int
+pub fn base64_decoded_len(Int32, Int32) -> Int32
 
 pub fn base64_encode(FixedArray[Byte]) -> FixedArray[Byte]
 
 pub fn base64_encode_into(FixedArray[Byte], FixedArray[Byte]) -> Unit
 
-pub fn base64_encoded_len(Int) -> Int
+pub fn base64_encoded_len(Int32) -> Int32
 
 // Errors
 
@@ -23,4 +23,3 @@ pub fn base64_encoded_len(Int) -> Int
 // Type aliases
 
 // Traits
-

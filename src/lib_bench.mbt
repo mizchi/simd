@@ -1,5 +1,5 @@
 ///|
-fn make_bench_int_array(size : Int) -> FixedArray[Int] {
+fn make_bench_int_array(size : Int32) -> FixedArray[Int32] {
   let arr = FixedArray::make(size, 0)
   for i in 0..<size {
     arr[i] = i + 1
@@ -8,7 +8,7 @@ fn make_bench_int_array(size : Int) -> FixedArray[Int] {
 }
 
 ///|
-fn make_bench_byte_array(size : Int) -> FixedArray[Byte] {
+fn make_bench_byte_array(size : Int32) -> FixedArray[Byte] {
   let arr = FixedArray::make(size, b'\x00')
   for i in 0..<size {
     arr[i] = (i % 256 + 1).to_byte()
@@ -148,7 +148,7 @@ test "bench/find_byte_b" (b : @bench.T) {
 // --- f64 ops ---
 
 ///|
-fn make_bench_f64_array(size : Int) -> FixedArray[Double] {
+fn make_bench_f64_array(size : Int32) -> FixedArray[Double] {
   let arr = FixedArray::make(size, 0.0)
   for i in 0..<size {
     arr[i] = (i + 1).to_double() * 0.5
@@ -270,7 +270,7 @@ test "bench/compare_mask" (b : @bench.T) {
 // --- f32 over byte buffer ---
 
 ///|
-fn make_bench_f32_buf(n : Int) -> FixedArray[Byte] {
+fn make_bench_f32_buf(n : Int32) -> FixedArray[Byte] {
   let buf = f32_buf_alloc(n)
   for i in 0..<n {
     f32_buf_set(buf, i, Float::from_int(i + 1) * (0.5 : Float))

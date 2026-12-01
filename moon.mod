@@ -19,7 +19,3 @@ keywords = [
 ]
 
 description = "SIMD primitives for MoonBit across wasm / wasm-gc / native / js — @simdcore, @simd_buffer, codecs, hashes, images, JSON indexing, and the experimental mizchi/simd/json parser."
-
-options(
-  exclude: [ "experiments" ],
-)

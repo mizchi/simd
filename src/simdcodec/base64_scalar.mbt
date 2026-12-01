@@ -17,6 +17,6 @@ pub fn base64_encode_into(
 pub fn base64_decode_into(
   input : FixedArray[Byte],
   out : FixedArray[Byte],
-) -> Int? {
+) -> Int32? {
   scalar_decode(input, out)
 }

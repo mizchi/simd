@@ -10,24 +10,24 @@
 #borrow(src, out)
 extern "C" fn simdcore_json_classify_ffi(
   src : Bytes,
-  len : Int,
-  out : FixedArray[Int],
+  len : Int32,
+  out : FixedArray[Int32],
 ) -> Unit = "simdcore_json_classify_structural"
 
 ///|
 #borrow(src, structural, quote, indices)
 extern "C" fn simdcore_json_indices_ffi(
   src : Bytes,
-  len : Int,
-  structural : FixedArray[Int],
-  quote : FixedArray[Int],
-  indices : FixedArray[Int],
-) -> Int = "simdcore_json_indices"
+  len : Int32,
+  structural : FixedArray[Int32],
+  quote : FixedArray[Int32],
+  indices : FixedArray[Int32],
+) -> Int32 = "simdcore_json_indices"
 
 ///|
 /// Classify structural bytes (`{ } [ ] , :`) into a bitmap. `out` is zeroed
 /// first. Native C FFI.
-pub fn json_classify_structural(input : Bytes, out : FixedArray[Int]) -> Unit {
+pub fn json_classify_structural(input : Bytes, out : FixedArray[Int32]) -> Unit {
   let n = input.length()
   let words = (n + 31) / 32
   if out.length() < words {
@@ -44,10 +44,10 @@ pub fn json_classify_structural(input : Bytes, out : FixedArray[Int]) -> Unit {
 /// Native C FFI (single call: classify + quote mask + extract).
 pub fn json_structural_indices_into(
   input : Bytes,
-  structural : FixedArray[Int],
-  quote : FixedArray[Int],
-  indices : FixedArray[Int],
-) -> Int {
+  structural : FixedArray[Int32],
+  quote : FixedArray[Int32],
+  indices : FixedArray[Int32],
+) -> Int32 {
   let n = input.length()
   if n == 0 {
     return 0

@@ -7,7 +7,7 @@
 
 ///|
 /// Per-round constants: floor(2^32 * abs(sin(i + 1))).
-let md5_k : FixedArray[UInt] = [
+let md5_k : FixedArray[UInt32] = [
   0xd76aa478, 0xe8c7b756, 0x242070db, 0xc1bdceee, 0xf57c0faf, 0x4787c62a, 0xa8304613,
   0xfd469501, 0x698098d8, 0x8b44f7af, 0xffff5bb1, 0x895cd7be, 0x6b901122, 0xfd987193,
   0xa679438e, 0x49b40821, 0xf61e2562, 0xc040b340, 0x265e5a51, 0xe9b6c7aa, 0xd62f105d,
@@ -22,17 +22,19 @@ let md5_k : FixedArray[UInt] = [
 
 ///|
 /// Per-round left-rotation amounts.
-let md5_s : FixedArray[Int] = [
+let md5_s : FixedArray[Int32] = [
   7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22, 5, 9, 14, 20, 5, 9,
   14, 20, 5, 9, 14, 20, 5, 9, 14, 20, 4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23,
   4, 11, 16, 23, 6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21,
 ]
 
 ///|
-let md5_iv : FixedArray[UInt] = [0x67452301, 0xEFCDAB89, 0x98BADCFE, 0x10325476]
+let md5_iv : FixedArray[UInt32] = [
+  0x67452301, 0xEFCDAB89, 0x98BADCFE, 0x10325476,
+]
 
 ///|
-fn load_le_u32(buf : FixedArray[Byte], off : Int) -> UInt {
+fn load_le_u32(buf : FixedArray[Byte], off : Int32) -> UInt32 {
   buf[off].to_uint() |
   (buf[off + 1].to_uint() << 8) |
   (buf[off + 2].to_uint() << 16) |
@@ -65,7 +67,7 @@ fn md5_scalar(data : Bytes) -> FixedArray[Byte] {
   let mut b0 = md5_iv[1]
   let mut c0 = md5_iv[2]
   let mut d0 = md5_iv[3]
-  let m : FixedArray[UInt] = FixedArray::make(16, 0)
+  let m : FixedArray[UInt32] = FixedArray::make(16, 0)
   for blk in 0..<blocks {
     let base = blk * 64
     for j in 0..<16 {
@@ -132,7 +134,7 @@ pub fn md5_hex(data : Bytes) -> String {
 
 ///|
 /// Write the 16-byte MD5 digest of `data` into `out[off, off+16)`.
-fn md5_into(data : Bytes, out : FixedArray[Byte], off : Int) -> Unit {
+fn md5_into(data : Bytes, out : FixedArray[Byte], off : Int32) -> Unit {
   let d = md5_scalar(data)
   for i in 0..<16 {
     out[off + i] = d[i]

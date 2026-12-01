@@ -6,7 +6,7 @@
 // checksums), not for new security-sensitive uses — prefer `sha256`.
 
 ///|
-let sha1_iv : FixedArray[UInt] = [
+let sha1_iv : FixedArray[UInt32] = [
   0x67452301, 0xEFCDAB89, 0x98BADCFE, 0x10325476, 0xC3D2E1F0,
 ]
 
@@ -18,7 +18,7 @@ fn sha1_scalar(data : Bytes) -> FixedArray[Byte] {
   for i in 0..<5 {
     h[i] = sha1_iv[i]
   }
-  let w : FixedArray[UInt] = FixedArray::make(80, 0)
+  let w : FixedArray[UInt32] = FixedArray::make(80, 0)
   for blk in 0..<blocks {
     let base = blk * 64
     for t in 0..<16 {
@@ -89,7 +89,7 @@ pub fn sha1_hex(data : Bytes) -> String {
 
 ///|
 /// Write the 20-byte SHA-1 digest of `data` into `out[off, off+20)`.
-fn sha1_into(data : Bytes, out : FixedArray[Byte], off : Int) -> Unit {
+fn sha1_into(data : Bytes, out : FixedArray[Byte], off : Int32) -> Unit {
   let d = sha1_scalar(data)
   for i in 0..<20 {
     out[off + i] = d[i]

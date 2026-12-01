@@ -143,9 +143,9 @@ pub fn compute_quote_mask(
 pub fn extract_structural_indices(
   structural : @simd_buffer.SimdBuffer,
   quote_mask : @simd_buffer.SimdBuffer,
-  n : Int,
+  n : Int32,
   indices : @simd_buffer.SimdBuffer,
-) -> Int {
+) -> Int32 {
   let words = (n + 31) / 32
   if structural.length() < words || quote_mask.length() < words {
     abort("simdjson.extract_structural_indices: bitmap buffers too small")
@@ -179,7 +179,7 @@ pub fn extract_structural_indices(
 pub fn find_structural_indices(
   input : @simd_buffer.SimdBufferBytes,
   indices : @simd_buffer.SimdBuffer,
-) -> Int {
+) -> Int32 {
   let n = input.length()
   if n == 0 {
     return 0
@@ -197,7 +197,7 @@ pub fn find_structural_indices_with_scratch(
   structural_scratch : @simd_buffer.SimdBuffer,
   quote_mask_scratch : @simd_buffer.SimdBuffer,
   indices : @simd_buffer.SimdBuffer,
-) -> Int {
+) -> Int32 {
   let n = input.length()
   if n == 0 {
     return 0

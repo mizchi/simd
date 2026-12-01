@@ -1,9 +1,9 @@
 ///|
-fn make_pair(n : Int) -> (FixedArray[Double], FixedArray[Double]) {
+fn make_pair(n : Int32) -> (FixedArray[Double], FixedArray[Double]) {
   let a = FixedArray::make(n, 0.0)
   let b = FixedArray::make(n, 0.0)
-  let mut seed_a : UInt = 0xA11CE000U
-  let mut seed_b : UInt = 0xB0B0B0B0U
+  let mut seed_a : UInt32 = 0xA11CE000U
+  let mut seed_b : UInt32 = 0xB0B0B0B0U
   for i in 0..<n {
     seed_a = seed_a * 1103515245U + 12345U
     seed_b = seed_b * 1103515245U + 67890U

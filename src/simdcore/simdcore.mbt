@@ -34,27 +34,27 @@
 ///|
 /// Sum of all elements. Replaces `a.iter().fold(init=0, Int::op_add)`.
 /// Empty array sums to 0.
-pub fn sum(a : FixedArray[Int]) -> Int {
+pub fn sum(a : FixedArray[Int32]) -> Int32 {
   @simd.sum_i32(a)
 }
 
 ///|
 /// Product of all elements. Replaces `a.iter().fold(init=1, Int::op_mul)`.
 /// Empty array has product 1.
-pub fn product(a : FixedArray[Int]) -> Int {
+pub fn product(a : FixedArray[Int32]) -> Int32 {
   @simd.prod_i32(a)
 }
 
 ///|
 /// Dot product of two equal-length arrays. Replaces the explicit
 /// `for`-loop accumulator. Caller guarantees `a.length() == b.length()`.
-pub fn dot(a : FixedArray[Int], b : FixedArray[Int]) -> Int {
+pub fn dot(a : FixedArray[Int32], b : FixedArray[Int32]) -> Int32 {
   @simd.dot_i32(a, b)
 }
 
 ///|
 /// Largest element, or `None` if empty. Replaces `a.iter().maximum()`.
-pub fn maximum(a : FixedArray[Int]) -> Int? {
+pub fn maximum(a : FixedArray[Int32]) -> Int32? {
   if a.length() == 0 {
     None
   } else {
@@ -64,7 +64,7 @@ pub fn maximum(a : FixedArray[Int]) -> Int? {
 
 ///|
 /// Smallest element, or `None` if empty. Replaces `a.iter().minimum()`.
-pub fn minimum(a : FixedArray[Int]) -> Int? {
+pub fn minimum(a : FixedArray[Int32]) -> Int32? {
   if a.length() == 0 {
     None
   } else {
@@ -75,7 +75,7 @@ pub fn minimum(a : FixedArray[Int]) -> Int? {
 ///|
 /// Index of the first element equal to `needle`, or `None` if absent.
 /// Replaces `a.search(needle)`.
-pub fn search(a : FixedArray[Int], needle : Int) -> Int? {
+pub fn search(a : FixedArray[Int32], needle : Int32) -> Int32? {
   let i = @simd.find_i32(a, needle)
   if i < 0 {
     None
@@ -86,26 +86,26 @@ pub fn search(a : FixedArray[Int], needle : Int) -> Int? {
 
 ///|
 /// Whether `needle` occurs in `a`. Replaces `a.contains(needle)`.
-pub fn contains(a : FixedArray[Int], needle : Int) -> Bool {
+pub fn contains(a : FixedArray[Int32], needle : Int32) -> Bool {
   @simd.find_i32(a, needle) >= 0
 }
 
 ///|
 /// Set every element to `value`, in place. Replaces `a.fill(value)`.
-pub fn fill(a : FixedArray[Int], value : Int) -> Unit {
+pub fn fill(a : FixedArray[Int32], value : Int32) -> Unit {
   @simd.fill_i32(a, value)
 }
 
 ///|
 /// Sort the array ascending, in place. Replaces `a.sort()` for
 /// `FixedArray[Int]` (bottom-up merge sort with SIMD leaf + bitonic merges).
-pub fn sort(a : FixedArray[Int]) -> Unit {
+pub fn sort(a : FixedArray[Int32]) -> Unit {
   @simd.sort_i32(a)
 }
 
 ///|
 /// Number of non-zero elements. Replaces a `fold` / `for`-loop counter.
-pub fn count_nonzero(a : FixedArray[Int]) -> Int {
+pub fn count_nonzero(a : FixedArray[Int32]) -> Int32 {
   @simd.count_nonzero_i32(a)
 }
 
@@ -120,9 +120,9 @@ pub fn count_nonzero(a : FixedArray[Int]) -> Int {
 ///|
 /// `out[i] = a[i] + b[i]`.
 pub fn add(
-  a : FixedArray[Int],
-  b : FixedArray[Int],
-  out : FixedArray[Int],
+  a : FixedArray[Int32],
+  b : FixedArray[Int32],
+  out : FixedArray[Int32],
 ) -> Unit {
   @simd.add_i32(a, b, out)
 }
@@ -130,9 +130,9 @@ pub fn add(
 ///|
 /// `out[i] = a[i] - b[i]`.
 pub fn sub(
-  a : FixedArray[Int],
-  b : FixedArray[Int],
-  out : FixedArray[Int],
+  a : FixedArray[Int32],
+  b : FixedArray[Int32],
+  out : FixedArray[Int32],
 ) -> Unit {
   @simd.sub_i32(a, b, out)
 }
@@ -140,32 +140,32 @@ pub fn sub(
 ///|
 /// `out[i] = a[i] * b[i]`.
 pub fn mul(
-  a : FixedArray[Int],
-  b : FixedArray[Int],
-  out : FixedArray[Int],
+  a : FixedArray[Int32],
+  b : FixedArray[Int32],
+  out : FixedArray[Int32],
 ) -> Unit {
   @simd.mul_i32(a, b, out)
 }
 
 ///|
 /// `out[i] = -a[i]`.
-pub fn neg(a : FixedArray[Int], out : FixedArray[Int]) -> Unit {
+pub fn neg(a : FixedArray[Int32], out : FixedArray[Int32]) -> Unit {
   @simd.neg_i32(a, out)
 }
 
 ///|
 /// `out[i] = abs(a[i])`.
-pub fn abs(a : FixedArray[Int], out : FixedArray[Int]) -> Unit {
+pub fn abs(a : FixedArray[Int32], out : FixedArray[Int32]) -> Unit {
   @simd.abs_i32(a, out)
 }
 
 ///|
 /// `out[i] = k * a[i] + b[i]` (fused scale-add, "saxpy").
 pub fn saxpy(
-  k : Int,
-  a : FixedArray[Int],
-  b : FixedArray[Int],
-  out : FixedArray[Int],
+  k : Int32,
+  a : FixedArray[Int32],
+  b : FixedArray[Int32],
+  out : FixedArray[Int32],
 ) -> Unit {
   @simd.saxpy_i32(k, a, b, out)
 }
@@ -313,7 +313,7 @@ pub fn bytes_equal(a : Bytes, b : Bytes) -> Bool {
 
 ///|
 /// Index of the first byte equal to `needle`, or `None` if absent.
-pub fn bytes_search(data : Bytes, needle : Byte) -> Int? {
+pub fn bytes_search(data : Bytes, needle : Byte) -> Int32? {
   let i = @simd.find_byte_b(data, needle)
   if i < 0 {
     None
@@ -330,7 +330,7 @@ pub fn bytes_contains(data : Bytes, needle : Byte) -> Bool {
 
 ///|
 /// Number of bytes equal to `needle`.
-pub fn bytes_count(data : Bytes, needle : Byte) -> Int {
+pub fn bytes_count(data : Bytes, needle : Byte) -> Int32 {
   @simd.count_byte_b(data, needle)
 }
 
@@ -345,7 +345,7 @@ pub fn bytes_is_ascii(data : Bytes) -> Bool {
 /// or `None` if absent. Empty `needle` returns `Some(0)`. (core has no
 /// `Bytes` substring search.) Native uses `memmem`; wasm SIMD-scans the first
 /// byte then verifies; wasm-gc / js are scalar.
-pub fn bytes_index_of(haystack : Bytes, needle : Bytes) -> Int? {
+pub fn bytes_index_of(haystack : Bytes, needle : Bytes) -> Int32? {
   let i = @simd.find_bytes_b(haystack, needle)
   if i < 0 {
     None
@@ -363,7 +363,7 @@ pub fn bytes_contains_sub(haystack : Bytes, needle : Bytes) -> Bool {
 ///|
 /// Index of the *last* byte equal to `needle`, or `None` if absent. Native
 /// uses `memrchr`; wasm reverse-scans with SIMD; wasm-gc / js are scalar.
-pub fn bytes_rindex(data : Bytes, needle : Byte) -> Int? {
+pub fn bytes_rindex(data : Bytes, needle : Byte) -> Int32? {
   let i = @simd.rfind_byte_b(data, needle)
   if i < 0 {
     None
@@ -410,14 +410,14 @@ pub fn to_upper_ascii(data : FixedArray[Byte]) -> Unit {
 
 ///|
 /// Copy an `Array[Int]` into a fresh `FixedArray[Int]` (the SIMD-ready layout).
-pub fn to_fixedarray(a : Array[Int]) -> FixedArray[Int] {
+pub fn to_fixedarray(a : Array[Int32]) -> FixedArray[Int32] {
   FixedArray::from_array(a[:])
 }
 
 ///|
 /// Wrap a `FixedArray[Int]` as an `Array[Int]` (zero-copy via
 /// `Array::from_fixed_array`). Pair with `to_fixedarray` to round-trip.
-pub fn of_fixedarray(a : FixedArray[Int]) -> Array[Int] {
+pub fn of_fixedarray(a : FixedArray[Int32]) -> Array[Int32] {
   Array::from_fixed_array(a)
 }
 
@@ -437,44 +437,44 @@ pub fn of_fixedarray_f64(a : FixedArray[Double]) -> Array[Double] {
 
 ///|
 /// Sum of an `Array[Int]`. Replaces `a.iter().fold(init=0, ..)`.
-pub fn array_sum(a : Array[Int]) -> Int {
+pub fn array_sum(a : Array[Int32]) -> Int32 {
   sum(to_fixedarray(a))
 }
 
 ///|
 /// Product of an `Array[Int]`.
-pub fn array_product(a : Array[Int]) -> Int {
+pub fn array_product(a : Array[Int32]) -> Int32 {
   product(to_fixedarray(a))
 }
 
 ///|
 /// Largest element of an `Array[Int]`, or `None` if empty.
-pub fn array_maximum(a : Array[Int]) -> Int? {
+pub fn array_maximum(a : Array[Int32]) -> Int32? {
   maximum(to_fixedarray(a))
 }
 
 ///|
 /// Smallest element of an `Array[Int]`, or `None` if empty.
-pub fn array_minimum(a : Array[Int]) -> Int? {
+pub fn array_minimum(a : Array[Int32]) -> Int32? {
   minimum(to_fixedarray(a))
 }
 
 ///|
 /// Dot product of two equal-length `Array[Int]`.
-pub fn array_dot(a : Array[Int], b : Array[Int]) -> Int {
+pub fn array_dot(a : Array[Int32], b : Array[Int32]) -> Int32 {
   dot(to_fixedarray(a), to_fixedarray(b))
 }
 
 ///|
 /// Number of non-zero elements of an `Array[Int]`.
-pub fn array_count_nonzero(a : Array[Int]) -> Int {
+pub fn array_count_nonzero(a : Array[Int32]) -> Int32 {
   count_nonzero(to_fixedarray(a))
 }
 
 ///|
 /// Sort an `Array[Int]` ascending, in place (copy → SIMD merge sort → blit
 /// back). ~9x `Array::sort` on n=1024 despite the round-trip copies.
-pub fn array_sort(a : Array[Int]) -> Unit {
+pub fn array_sort(a : Array[Int32]) -> Unit {
   let n = a.length()
   if n <= 1 {
     return
@@ -513,17 +513,17 @@ pub fn array_mean_f64(a : Array[Double]) -> Double {
 /// Structural byte offsets of `input` (excluding those inside string
 /// literals), as a fresh `Array[Int]`. Allocates scratch + indices per call —
 /// use `json_structural_indices_into` with reused buffers on hot paths.
-pub fn json_structural_indices(input : Bytes) -> Array[Int] {
+pub fn json_structural_indices(input : Bytes) -> Array[Int32] {
   let n = input.length()
   if n == 0 {
-    return Array::new()
+    return Array()
   }
   let words = (n + 31) / 32
   let structural = FixedArray::make(words, 0)
   let quote = FixedArray::make(words, 0)
   let indices = FixedArray::make(n, 0)
   let count = json_structural_indices_into(input, structural, quote, indices)
-  let result = Array::new(capacity=count)
+  let result = Array(capacity=count)
   for i in 0..<count {
     result.push(indices[i])
   }

@@ -14,22 +14,22 @@ pub struct SimdBufferF32 {
 }
 
 ///|
-pub fn SimdBufferF32::make(len : Int) -> SimdBufferF32 {
-  { data: FixedArray::make(len, (0.0 : Float)) }
+pub fn SimdBufferF32::make(len : Int32) -> SimdBufferF32 {
+  { data: FixedArray::make(len, (0.0 : Float)), }
 }
 
 ///|
-pub fn SimdBufferF32::length(self : SimdBufferF32) -> Int {
+pub fn SimdBufferF32::length(self : SimdBufferF32) -> Int32 {
   self.data.length()
 }
 
 ///|
-pub fn SimdBufferF32::get(self : SimdBufferF32, i : Int) -> Float {
+pub fn SimdBufferF32::get(self : SimdBufferF32, i : Int32) -> Float {
   self.data[i]
 }
 
 ///|
-pub fn SimdBufferF32::set(self : SimdBufferF32, i : Int, v : Float) -> Unit {
+pub fn SimdBufferF32::set(self : SimdBufferF32, i : Int32, v : Float) -> Unit {
   self.data[i] = v
 }
 

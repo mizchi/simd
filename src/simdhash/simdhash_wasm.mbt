@@ -12,7 +12,7 @@
 // back big-endian into the four 32-byte digests.
 
 ///|
-let k256_int : FixedArray[Int] = {
+let k256_int : FixedArray[Int32] = {
   let t = FixedArray::make(64, 0)
   for i in 0..<64 {
     t[i] = k256[i].reinterpret_as_int()
@@ -21,7 +21,7 @@ let k256_int : FixedArray[Int] = {
 }
 
 ///|
-let iv_int : FixedArray[Int] = {
+let iv_int : FixedArray[Int32] = {
   let t = FixedArray::make(8, 0)
   for i in 0..<8 {
     t[i] = h256_iv[i].reinterpret_as_int()
@@ -36,9 +36,9 @@ let iv_int : FixedArray[Int] = {
 #borrow(win, kptr, ivptr, wscratch, hout)
 fn sha256_x4_wat(
   win : FixedArray[Byte],
-  blocks : Int,
-  kptr : FixedArray[Int],
-  ivptr : FixedArray[Int],
+  blocks : Int32,
+  kptr : FixedArray[Int32],
+  ivptr : FixedArray[Int32],
   wscratch : FixedArray[Byte],
   hout : FixedArray[Byte],
 ) -> Unit =
@@ -98,8 +98,10 @@ fn imp_sha256_x4_eq(
 ///|
 /// SHA-1 per-group round constants (`0x5A827999` …) as an `i32x4`-splattable
 /// `FixedArray[Int]` table — same trick as `k256_int`.
-let k1_int : FixedArray[Int] = {
-  let src : FixedArray[UInt] = [0x5A827999, 0x6ED9EBA1, 0x8F1BBCDC, 0xCA62C1D6]
+let k1_int : FixedArray[Int32] = {
+  let src : FixedArray[UInt32] = [
+    0x5A827999, 0x6ED9EBA1, 0x8F1BBCDC, 0xCA62C1D6,
+  ]
   let t = FixedArray::make(4, 0)
   for i in 0..<4 {
     t[i] = src[i].reinterpret_as_int()
@@ -108,7 +110,7 @@ let k1_int : FixedArray[Int] = {
 }
 
 ///|
-let iv1_int : FixedArray[Int] = {
+let iv1_int : FixedArray[Int32] = {
   let t = FixedArray::make(5, 0)
   for i in 0..<5 {
     t[i] = sha1_iv[i].reinterpret_as_int()
@@ -124,9 +126,9 @@ let iv1_int : FixedArray[Int] = {
 #borrow(win, kptr, ivptr, wscratch, hout)
 fn sha1_x4_wat(
   win : FixedArray[Byte],
-  blocks : Int,
-  kptr : FixedArray[Int],
-  ivptr : FixedArray[Int],
+  blocks : Int32,
+  kptr : FixedArray[Int32],
+  ivptr : FixedArray[Int32],
   wscratch : FixedArray[Byte],
   hout : FixedArray[Byte],
 ) -> Unit =
@@ -182,7 +184,7 @@ fn imp_sha1_x4_eq(
 }
 
 ///|
-let md5_k_int : FixedArray[Int] = {
+let md5_k_int : FixedArray[Int32] = {
   let t = FixedArray::make(64, 0)
   for i in 0..<64 {
     t[i] = md5_k[i].reinterpret_as_int()
@@ -191,7 +193,7 @@ let md5_k_int : FixedArray[Int] = {
 }
 
 ///|
-let md5_iv_int : FixedArray[Int] = {
+let md5_iv_int : FixedArray[Int32] = {
   let t = FixedArray::make(4, 0)
   for i in 0..<4 {
     t[i] = md5_iv[i].reinterpret_as_int()
@@ -211,10 +213,10 @@ let md5_iv_int : FixedArray[Int] = {
 #borrow(win, kptr, sptr, ivptr, wscratch, hout)
 fn md5_x4_wat(
   win : FixedArray[Byte],
-  blocks : Int,
-  kptr : FixedArray[Int],
-  sptr : FixedArray[Int],
-  ivptr : FixedArray[Int],
+  blocks : Int32,
+  kptr : FixedArray[Int32],
+  sptr : FixedArray[Int32],
+  ivptr : FixedArray[Int32],
   wscratch : FixedArray[Byte],
   hout : FixedArray[Byte],
 ) -> Unit =
@@ -297,7 +299,7 @@ let iv512_i64 : FixedArray[Int64] = {
 #borrow(win, kptr, ivptr, wscratch, hout)
 fn sha512_x2_wat(
   win : FixedArray[Byte],
-  blocks : Int,
+  blocks : Int32,
   kptr : FixedArray[Int64],
   ivptr : FixedArray[Int64],
   wscratch : FixedArray[Byte],

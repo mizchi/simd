@@ -23,4 +23,3 @@ pub fn l2_norm(@simd_buffer.SimdBufferF64) -> Double
 // Type aliases
 
 // Traits
-

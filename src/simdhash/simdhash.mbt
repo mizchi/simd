@@ -11,7 +11,7 @@
 ///|
 /// SHA-256 round constants (first 32 bits of the fractional parts of the cube
 /// roots of the first 64 primes).
-let k256 : FixedArray[UInt] = [
+let k256 : FixedArray[UInt32] = [
   0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4,
   0xab1c5ed5, 0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe,
   0x9bdc06a7, 0xc19bf174, 0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f,
@@ -27,25 +27,25 @@ let k256 : FixedArray[UInt] = [
 ///|
 /// SHA-256 initial hash values (fractional parts of the square roots of the
 /// first 8 primes).
-let h256_iv : FixedArray[UInt] = [
+let h256_iv : FixedArray[UInt32] = [
   0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab,
   0x5be0cd19,
 ]
 
 ///|
-fn rotr(x : UInt, n : Int) -> UInt {
+fn rotr(x : UInt32, n : Int32) -> UInt32 {
   (x >> n) | (x << (32 - n))
 }
 
 ///|
-fn rotl(x : UInt, n : Int) -> UInt {
+fn rotl(x : UInt32, n : Int32) -> UInt32 {
   (x << n) | (x >> (32 - n))
 }
 
 ///|
 /// Length (in bytes) of the message after SHA-256 padding: append `0x80`,
 /// zero-pad, then an 8-byte big-endian bit length, to a multiple of 64.
-fn sha256_padded_len(n : Int) -> Int {
+fn sha256_padded_len(n : Int32) -> Int32 {
   // n + 1 (the 0x80) + 8 (length), rounded up to a multiple of 64.
   (n + 8) / 64 * 64 + 64
 }
@@ -54,7 +54,7 @@ fn sha256_padded_len(n : Int) -> Int {
 /// Write the SHA-256 padding for a message of `n` bytes into `buf` (which
 /// already holds the `n` message bytes at `[0, n)` and has length
 /// `sha256_padded_len(n)`).
-fn sha256_pad_into(buf : FixedArray[Byte], n : Int) -> Unit {
+fn sha256_pad_into(buf : FixedArray[Byte], n : Int32) -> Unit {
   let total = buf.length()
   buf[n] = b'\x80'
   for i in (n + 1)..<total {
@@ -68,7 +68,7 @@ fn sha256_pad_into(buf : FixedArray[Byte], n : Int) -> Unit {
 }
 
 ///|
-fn load_be_u32(buf : FixedArray[Byte], off : Int) -> UInt {
+fn load_be_u32(buf : FixedArray[Byte], off : Int32) -> UInt32 {
   (buf[off].to_uint() << 24) |
   (buf[off + 1].to_uint() << 16) |
   (buf[off + 2].to_uint() << 8) |
@@ -78,9 +78,9 @@ fn load_be_u32(buf : FixedArray[Byte], off : Int) -> UInt {
 ///|
 /// Scalar SHA-256 over `buf[0, blocks*64)` (already padded), updating the
 /// 8-word state `h` in place.
-fn sha256_compress(h : FixedArray[UInt], buf : FixedArray[Byte]) -> Unit {
+fn sha256_compress(h : FixedArray[UInt32], buf : FixedArray[Byte]) -> Unit {
   let blocks = buf.length() / 64
-  let w : FixedArray[UInt] = FixedArray::make(64, 0)
+  let w : FixedArray[UInt32] = FixedArray::make(64, 0)
   for blk in 0..<blocks {
     let base = blk * 64
     for t in 0..<16 {
@@ -176,7 +176,7 @@ fn to_hex(digest : FixedArray[Byte]) -> String {
     out[i * 4] = hex_chars[(v >> 4) & 0xF]
     out[i * 4 + 2] = hex_chars[v & 0xF]
   }
-  Bytes::from_array(out).to_unchecked_string(offset=0, length=n * 4)
+  Bytes::from_array(out).to_unchecked_string(offset=0, len=n * 4)
 }
 
 ///|
@@ -194,7 +194,7 @@ pub fn sha256_hex(data : Bytes) -> String {
 
 ///|
 /// Write the 32-byte SHA-256 digest of `data` into `out[off, off+32)`.
-fn digest_into(data : Bytes, out : FixedArray[Byte], off : Int) -> Unit {
+fn digest_into(data : Bytes, out : FixedArray[Byte], off : Int32) -> Unit {
   let d = sha256_scalar(data)
   for i in 0..<32 {
     out[off + i] = d[i]
@@ -202,12 +202,12 @@ fn digest_into(data : Bytes, out : FixedArray[Byte], off : Int) -> Unit {
 }
 
 ///|
-fn slice32(out : FixedArray[Byte], off : Int) -> Bytes {
+fn slice32(out : FixedArray[Byte], off : Int32) -> Bytes {
   slice_n(out, off, 32)
 }
 
 ///|
-fn slice_n(out : FixedArray[Byte], off : Int, len : Int) -> Bytes {
+fn slice_n(out : FixedArray[Byte], off : Int32, len : Int32) -> Bytes {
   let a = FixedArray::make(len, b'\x00')
   for i in 0..<len {
     a[i] = out[off + i]

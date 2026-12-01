@@ -4,11 +4,15 @@ import {
   "moonbitlang/core/double",
   "moonbitlang/core/encoding/utf8",
   "moonbitlang/core/json" @core_json,
-  "moonbitlang/core/v128",
+  "moonbitlang/core/simd",
 }
 
 import {
   "moonbitlang/core/bench",
 } for "test"
 
-warnings = "-0014"
+warnings = "-0014-0029"
+
+options(
+  "allow-experimental-packages": [ "moonbitlang/core/simd" ],
+)
