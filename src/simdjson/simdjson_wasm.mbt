@@ -126,9 +126,9 @@ pub fn compute_quote_mask(
 pub fn extract_structural_indices(
   structural : @simd_buffer.SimdBuffer,
   quote_mask : @simd_buffer.SimdBuffer,
-  n : Int,
+  n : Int32,
   indices : @simd_buffer.SimdBuffer,
-) -> Int {
+) -> Int32 {
   let words = (n + 31) / 32
   if structural.length() < words || quote_mask.length() < words {
     abort("simdjson.extract_structural_indices: bitmap buffers too small")
@@ -153,7 +153,7 @@ pub fn extract_structural_indices(
 pub fn find_structural_indices(
   input : @simd_buffer.SimdBufferBytes,
   indices : @simd_buffer.SimdBuffer,
-) -> Int {
+) -> Int32 {
   let n = input.length()
   if n == 0 {
     return 0
@@ -174,7 +174,7 @@ pub fn find_structural_indices_with_scratch(
   structural_scratch : @simd_buffer.SimdBuffer,
   quote_mask_scratch : @simd_buffer.SimdBuffer,
   indices : @simd_buffer.SimdBuffer,
-) -> Int {
+) -> Int32 {
   let n = input.length()
   if n == 0 {
     return 0
@@ -197,7 +197,7 @@ pub fn find_structural_indices_with_scratch(
 /// `i8x16.eq` + chained `v128.or` + `i8x16.bitmask`. Tail is scalar.
 ///
 /// Locals: 3 = vec_end, 4 = i, 5 = scratch, 6 = word_addr, 7 = v.
-fn buf_classify_structural(addr : Int, len : Int, out : Int) -> Unit =
+fn buf_classify_structural(addr : Int32, len : Int32, out : Int32) -> Unit =
   #|(func (param i32) (param i32) (param i32) (local i32) (local i32) (local i32) (local i32) (local v128) local.get 1 i32.const 4 i32.shr_s i32.const 4 i32.shl local.set 3 block loop local.get 4 local.get 3 i32.ge_s br_if 1 local.get 0 local.get 4 i32.add v128.load local.set 7 local.get 7 i32.const 123 i8x16.splat i8x16.eq local.get 7 i32.const 125 i8x16.splat i8x16.eq v128.or local.get 7 i32.const 91 i8x16.splat i8x16.eq v128.or local.get 7 i32.const 93 i8x16.splat i8x16.eq v128.or local.get 7 i32.const 44 i8x16.splat i8x16.eq v128.or local.get 7 i32.const 58 i8x16.splat i8x16.eq v128.or i8x16.bitmask local.get 4 i32.const 16 i32.and i32.shl local.set 5 local.get 2 local.get 4 i32.const 5 i32.shr_u i32.const 2 i32.shl i32.add local.tee 6 i32.load local.get 5 i32.or local.set 5 local.get 6 local.get 5 i32.store local.get 4 i32.const 16 i32.add local.set 4 br 0 end end block loop local.get 4 local.get 1 i32.ge_s br_if 1 local.get 0 local.get 4 i32.add i32.load8_u local.set 5 local.get 5 i32.const 123 i32.eq local.get 5 i32.const 125 i32.eq i32.or local.get 5 i32.const 91 i32.eq i32.or local.get 5 i32.const 93 i32.eq i32.or local.get 5 i32.const 44 i32.eq i32.or local.get 5 i32.const 58 i32.eq i32.or local.get 4 i32.const 31 i32.and i32.shl local.set 5 local.get 2 local.get 4 i32.const 5 i32.shr_u i32.const 2 i32.shl i32.add local.tee 6 i32.load local.get 5 i32.or local.set 5 local.get 6 local.get 5 i32.store local.get 4 i32.const 1 i32.add local.set 4 br 0 end end)
 
 ///|
@@ -205,7 +205,12 @@ fn buf_classify_structural(addr : Int, len : Int, out : Int) -> Unit =
 /// OR'd with 1 iff `src[i] == needle`. Used for `"` and `\` raw maps.
 ///
 /// Locals: 4 = vec_end, 5 = i, 6 = scratch, 7 = word_addr, 8 = needle_v.
-fn buf_classify_byte_eq(addr : Int, len : Int, out : Int, needle : Int) -> Unit =
+fn buf_classify_byte_eq(
+  addr : Int32,
+  len : Int32,
+  out : Int32,
+  needle : Int32,
+) -> Unit =
   #|(func (param i32) (param i32) (param i32) (param i32) (local i32) (local i32) (local i32) (local i32) (local v128) local.get 3 i8x16.splat local.set 8 local.get 1 i32.const 4 i32.shr_s i32.const 4 i32.shl local.set 4 block loop local.get 5 local.get 4 i32.ge_s br_if 1 local.get 0 local.get 5 i32.add v128.load local.get 8 i8x16.eq i8x16.bitmask local.get 5 i32.const 16 i32.and i32.shl local.set 6 local.get 2 local.get 5 i32.const 5 i32.shr_u i32.const 2 i32.shl i32.add local.tee 7 i32.load local.get 6 i32.or local.set 6 local.get 7 local.get 6 i32.store local.get 5 i32.const 16 i32.add local.set 5 br 0 end end block loop local.get 5 local.get 1 i32.ge_s br_if 1 local.get 0 local.get 5 i32.add i32.load8_u local.get 3 i32.eq local.get 5 i32.const 31 i32.and i32.shl local.set 6 local.get 2 local.get 5 i32.const 5 i32.shr_u i32.const 2 i32.shl i32.add local.tee 7 i32.load local.get 6 i32.or local.set 6 local.get 7 local.get 6 i32.store local.get 5 i32.const 1 i32.add local.set 5 br 0 end end)
 
 ///|
@@ -214,7 +219,7 @@ fn buf_classify_byte_eq(addr : Int, len : Int, out : Int, needle : Int) -> Unit 
 /// plus 5 × `i8x16.eq` ORed in.
 ///
 /// Locals: 3 = vec_end, 4 = i, 5 = scratch, 6 = word_addr, 7 = v.
-fn buf_classify_numeric(addr : Int, len : Int, out : Int) -> Unit =
+fn buf_classify_numeric(addr : Int32, len : Int32, out : Int32) -> Unit =
   #|(func (param i32) (param i32) (param i32) (local i32) (local i32) (local i32) (local i32) (local v128) local.get 1 i32.const 4 i32.shr_s i32.const 4 i32.shl local.set 3 block loop local.get 4 local.get 3 i32.ge_s br_if 1 local.get 0 local.get 4 i32.add v128.load local.set 7 local.get 7 i32.const 48 i8x16.splat i8x16.ge_s local.get 7 i32.const 57 i8x16.splat i8x16.le_s v128.and local.get 7 i32.const 45 i8x16.splat i8x16.eq v128.or local.get 7 i32.const 46 i8x16.splat i8x16.eq v128.or local.get 7 i32.const 43 i8x16.splat i8x16.eq v128.or local.get 7 i32.const 101 i8x16.splat i8x16.eq v128.or local.get 7 i32.const 69 i8x16.splat i8x16.eq v128.or i8x16.bitmask local.get 4 i32.const 16 i32.and i32.shl local.set 5 local.get 2 local.get 4 i32.const 5 i32.shr_u i32.const 2 i32.shl i32.add local.tee 6 i32.load local.get 5 i32.or local.set 5 local.get 6 local.get 5 i32.store local.get 4 i32.const 16 i32.add local.set 4 br 0 end end block loop local.get 4 local.get 1 i32.ge_s br_if 1 local.get 0 local.get 4 i32.add i32.load8_u local.set 5 local.get 5 i32.const 48 i32.ge_s local.get 5 i32.const 57 i32.le_s i32.and local.get 5 i32.const 45 i32.eq i32.or local.get 5 i32.const 46 i32.eq i32.or local.get 5 i32.const 43 i32.eq i32.or local.get 5 i32.const 101 i32.eq i32.or local.get 5 i32.const 69 i32.eq i32.or local.get 4 i32.const 31 i32.and i32.shl local.set 5 local.get 2 local.get 4 i32.const 5 i32.shr_u i32.const 2 i32.shl i32.add local.tee 6 i32.load local.get 5 i32.or local.set 5 local.get 6 local.get 5 i32.store local.get 4 i32.const 1 i32.add local.set 4 br 0 end end)
 
 ///|
@@ -225,7 +230,7 @@ fn buf_classify_numeric(addr : Int, len : Int, out : Int) -> Unit =
 /// 6 = b, 7 = word_addr, 8 = is_quote, 9 = is_backslash,
 /// 10 = bs_and_string, 11 = bit_set, 12 = tmp, 13 = in_string_next,
 /// 14 = escape_pending_next.
-fn buf_compute_quote_mask(src : Int, len : Int, out : Int) -> Unit =
+fn buf_compute_quote_mask(src : Int32, len : Int32, out : Int32) -> Unit =
   #|(func (param i32) (param i32) (param i32) (local i32) (local i32) (local i32) (local i32) (local i32) (local i32) (local i32) (local i32) (local i32) (local i32) (local i32) (local i32) block loop local.get 3 local.get 1 i32.ge_s br_if 1 local.get 0 local.get 3 i32.add i32.load8_u local.set 6 local.get 6 i32.const 34 i32.eq local.set 8 local.get 6 i32.const 92 i32.eq local.set 9 local.get 9 local.get 4 i32.and local.set 10 i32.const 1 local.get 4 local.get 10 select local.set 12 i32.const 0 local.get 12 local.get 8 select local.set 12 local.get 4 local.get 12 local.get 5 select local.set 11 i32.const 0 local.get 10 local.get 5 select local.set 14 local.get 4 i32.const 1 i32.xor local.get 4 local.get 8 select local.set 12 local.get 4 local.get 12 local.get 5 select local.set 13 local.get 13 local.set 4 local.get 14 local.set 5 local.get 2 local.get 3 i32.const 5 i32.shr_u i32.const 2 i32.shl i32.add local.set 7 local.get 7 local.get 7 i32.load local.get 11 local.get 3 i32.const 31 i32.and i32.shl i32.or i32.store local.get 3 i32.const 1 i32.add local.set 3 br 0 end end)
 
 ///|
@@ -235,15 +240,15 @@ fn buf_compute_quote_mask(src : Int, len : Int, out : Int) -> Unit =
 /// Locals: 4 = w (word idx), 5 = num_words, 6 = count, 7 = effective,
 /// 8 = bit (ctz result).
 fn buf_extract_structural_indices(
-  structural : Int,
-  quote_mask : Int,
-  n : Int,
-  indices : Int,
-) -> Int =
+  structural : Int32,
+  quote_mask : Int32,
+  n : Int32,
+  indices : Int32,
+) -> Int32 =
   #|(func (param i32) (param i32) (param i32) (param i32) (result i32) (local i32) (local i32) (local i32) (local i32) (local i32) local.get 2 i32.const 31 i32.add i32.const 5 i32.shr_u local.set 5 block loop local.get 4 local.get 5 i32.ge_s br_if 1 local.get 0 local.get 4 i32.const 2 i32.shl i32.add i32.load local.get 1 local.get 4 i32.const 2 i32.shl i32.add i32.load i32.const -1 i32.xor i32.and local.set 7 block loop local.get 7 i32.eqz br_if 1 local.get 7 i32.ctz local.set 8 local.get 3 local.get 6 i32.const 2 i32.shl i32.add local.get 4 i32.const 5 i32.shl local.get 8 i32.add i32.store local.get 6 i32.const 1 i32.add local.set 6 local.get 7 local.get 7 i32.const 1 i32.sub i32.and local.set 7 br 0 end end local.get 4 i32.const 1 i32.add local.set 4 br 0 end end local.get 6)
 
 ///|
 /// Zero the first `words` i32 slots at `out`. Bulk clear without
 /// per-slot FFI overhead from MoonBit-side loops.
-fn buf_zero_words(out : Int, words : Int) -> Unit =
+fn buf_zero_words(out : Int32, words : Int32) -> Unit =
   #|(func (param i32) (param i32) (local i32) block loop local.get 2 local.get 1 i32.ge_s br_if 1 local.get 0 local.get 2 i32.const 2 i32.shl i32.add i32.const 0 i32.store local.get 2 i32.const 1 i32.add local.set 2 br 0 end end)

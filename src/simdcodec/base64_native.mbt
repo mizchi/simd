@@ -5,7 +5,7 @@
 #borrow(input, out)
 extern "C" fn b64_encode_ffi(
   input : FixedArray[Byte],
-  n : Int,
+  n : Int32,
   out : FixedArray[Byte],
 ) -> Unit = "b64_encode"
 
@@ -13,9 +13,9 @@ extern "C" fn b64_encode_ffi(
 #borrow(input, out)
 extern "C" fn b64_decode_ffi(
   input : FixedArray[Byte],
-  n : Int,
+  n : Int32,
   out : FixedArray[Byte],
-) -> Int = "b64_decode"
+) -> Int32 = "b64_decode"
 
 ///|
 /// Encode `input` as Base64 into the caller-supplied `out` (no allocation).
@@ -37,7 +37,7 @@ pub fn base64_encode_into(
 pub fn base64_decode_into(
   input : FixedArray[Byte],
   out : FixedArray[Byte],
-) -> Int? {
+) -> Int32? {
   let n = input.length()
   if n == 0 {
     return Some(0)

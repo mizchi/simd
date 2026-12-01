@@ -2,7 +2,7 @@
 // Run: `moon bench --target wasm -p simdhash`.
 
 ///|
-fn bench_msg(n : Int, seed : Int) -> Bytes {
+fn bench_msg(n : Int32, seed : Int32) -> Bytes {
   let a = FixedArray::make(n, b'\x00')
   for i in 0..<n {
     a[i] = ((i * seed + 7) % 256).to_byte()

@@ -9,12 +9,12 @@ pub struct SimdBufferBytes {
 }
 
 ///|
-pub fn SimdBufferBytes::make(len : Int) -> SimdBufferBytes {
-  { data: FixedArray::make(len, b'\x00') }
+pub fn SimdBufferBytes::make(len : Int32) -> SimdBufferBytes {
+  { data: FixedArray::make(len, b'\x00'), }
 }
 
 ///|
-pub fn SimdBufferBytes::length(self : SimdBufferBytes) -> Int {
+pub fn SimdBufferBytes::length(self : SimdBufferBytes) -> Int32 {
   self.data.length()
 }
 
@@ -25,27 +25,31 @@ pub fn SimdBufferBytes::backing(self : SimdBufferBytes) -> FixedArray[Byte] {
 }
 
 ///|
-pub fn SimdBufferBytes::get(self : SimdBufferBytes, i : Int) -> Byte {
+pub fn SimdBufferBytes::get(self : SimdBufferBytes, i : Int32) -> Byte {
   self.data[i]
 }
 
 ///|
-pub fn SimdBufferBytes::set(self : SimdBufferBytes, i : Int, v : Byte) -> Unit {
+pub fn SimdBufferBytes::set(
+  self : SimdBufferBytes,
+  i : Int32,
+  v : Byte,
+) -> Unit {
   self.data[i] = v
 }
 
 ///|
-pub fn SimdBufferBytes::popcount(self : SimdBufferBytes) -> Int {
+pub fn SimdBufferBytes::popcount(self : SimdBufferBytes) -> Int32 {
   @internal.scalar_popcount_bytes(self.data)
 }
 
 ///|
 pub fn SimdBufferBytes::memcpy(
   src : SimdBufferBytes,
-  si : Int,
+  si : Int32,
   dst : SimdBufferBytes,
-  di : Int,
-  len : Int,
+  di : Int32,
+  len : Int32,
 ) -> Unit {
   @internal.scalar_memcpy_bytes(src.data, si, dst.data, di, len)
 }
@@ -53,8 +57,8 @@ pub fn SimdBufferBytes::memcpy(
 ///|
 pub fn SimdBufferBytes::memset(
   self : SimdBufferBytes,
-  off : Int,
-  len : Int,
+  off : Int32,
+  len : Int32,
   value : Byte,
 ) -> Unit {
   @internal.scalar_memset_bytes(self.data, off, len, value)
@@ -64,13 +68,16 @@ pub fn SimdBufferBytes::memset(
 pub fn SimdBufferBytes::equal(
   a : SimdBufferBytes,
   b : SimdBufferBytes,
-  len : Int,
+  len : Int32,
 ) -> Bool {
   @internal.scalar_equal_bytes(a.data, b.data, len)
 }
 
 ///|
-pub fn SimdBufferBytes::find_byte(self : SimdBufferBytes, needle : Byte) -> Int {
+pub fn SimdBufferBytes::find_byte(
+  self : SimdBufferBytes,
+  needle : Byte,
+) -> Int32 {
   @internal.scalar_find_byte(self.data, needle)
 }
 
@@ -78,7 +85,7 @@ pub fn SimdBufferBytes::find_byte(self : SimdBufferBytes, needle : Byte) -> Int 
 pub fn SimdBufferBytes::count_byte(
   self : SimdBufferBytes,
   needle : Byte,
-) -> Int {
+) -> Int32 {
   @internal.scalar_count_byte(self.data, needle)
 }
 
@@ -110,7 +117,7 @@ pub fn SimdBufferBytes::validate_utf8_strict(self : SimdBufferBytes) -> Bool {
 }
 
 ///|
-pub fn SimdBufferBytes::adler32(self : SimdBufferBytes) -> UInt {
+pub fn SimdBufferBytes::adler32(self : SimdBufferBytes) -> UInt32 {
   @internal.scalar_adler32(self.data)
 }
 
@@ -118,7 +125,7 @@ pub fn SimdBufferBytes::adler32(self : SimdBufferBytes) -> UInt {
 pub fn SimdBufferBytes::base64_encode(
   input : SimdBufferBytes,
 ) -> SimdBufferBytes {
-  { data: @simdcodec.base64_encode(input.data) }
+  { data: @simdcodec.base64_encode(input.data), }
 }
 
 ///|
@@ -126,7 +133,7 @@ pub fn SimdBufferBytes::base64_decode(
   input : SimdBufferBytes,
 ) -> SimdBufferBytes? {
   match @simdcodec.base64_decode(input.data) {
-    Some(d) => Some({ data: d })
+    Some(d) => Some({ data: d, })
     None => None
   }
 }
@@ -152,7 +159,7 @@ pub fn SimdBufferBytes::base64_encode_into(
 pub fn SimdBufferBytes::base64_decode_into(
   input : SimdBufferBytes,
   out : SimdBufferBytes,
-) -> Int? {
+) -> Int32? {
   match @simdcodec.base64_decode(input.data) {
     Some(d) => {
       let n = d.length()
@@ -311,7 +318,7 @@ pub fn SimdBufferBytes::clamp(
 ///|
 pub fn SimdBufferBytes::byte_sub_offset(
   src : SimdBufferBytes,
-  stride : Int,
+  stride : Int32,
   out : SimdBufferBytes,
 ) -> Unit {
   if src.data.length() != out.data.length() {

@@ -3,8 +3,8 @@ let mixed_item =
   #|{"id":123456,"name":"item-123456","price":123456.125,"ratio":457e-3,"active":true,"tags":["alpha","beta","gamma"],"meta":{"count":370368,"note":null}}
 
 ///|
-fn make_mixed_json(count : Int) -> String {
-  let buf = StringBuilder(size_hint=count * (mixed_item.length() + 1))
+fn make_mixed_json(count : Int32) -> String {
+  let buf = StringBuilder(capacity=count * (mixed_item.length() + 1))
   buf.write_char('[')
   for i in 0..<count {
     if i > 0 {
@@ -17,9 +17,9 @@ fn make_mixed_json(count : Int) -> String {
 }
 
 ///|
-fn make_plain_strings_json(count : Int, width : Int) -> String {
+fn make_plain_strings_json(count : Int32, width : Int32) -> String {
   let item = String::make(width, 'a')
-  let buf = StringBuilder(size_hint=count * (width + 3))
+  let buf = StringBuilder(capacity=count * (width + 3))
   buf.write_char('[')
   for i in 0..<count {
     if i > 0 {
@@ -38,8 +38,8 @@ let escaped_item =
   #|escaped\ntext\twith\u0041quotes\"and\\slashes/escaped\ntext\twith\u0042quotes\"and\\slashes
 
 ///|
-fn make_escaped_strings_json(count : Int) -> String {
-  let buf = StringBuilder(size_hint=count * (escaped_item.length() + 3))
+fn make_escaped_strings_json(count : Int32) -> String {
+  let buf = StringBuilder(capacity=count * (escaped_item.length() + 3))
   buf.write_char('[')
   for i in 0..<count {
     if i > 0 {
@@ -54,8 +54,8 @@ fn make_escaped_strings_json(count : Int) -> String {
 }
 
 ///|
-fn make_number_json(count : Int) -> String {
-  let buf = StringBuilder(size_hint=count * 13)
+fn make_number_json(count : Int32) -> String {
+  let buf = StringBuilder(capacity=count * 13)
   buf.write_char('[')
   for i in 0..<count {
     if i > 0 {
@@ -76,9 +76,11 @@ fn bench_pair(b : @bench.T, name : String, input : String) -> Unit {
   b.bench(name="core_json_\{name}", fn() {
     b.keep(try! @core_json.parse(input))
   })
-  b.bench(name="simd_json_bytes_\{name}", fn() { b.keep(try! parse(bytes)) })
+  b.bench(name="simd_json_bytes_\{name}", fn() {
+    b.keep(try! @json.parse(bytes))
+  })
   b.bench(name="simd_json_string_\{name}", fn() {
-    b.keep(try! parse_string(input[:]))
+    b.keep(try! @json.parse_string(input[:]))
   })
 }
 

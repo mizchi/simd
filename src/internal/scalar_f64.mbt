@@ -33,9 +33,9 @@ pub fn scalar_matmul_f64(
   a : FixedArray[Double],
   b_t : FixedArray[Double],
   c : FixedArray[Double],
-  m : Int,
-  k : Int,
-  n : Int,
+  m : Int32,
+  k : Int32,
+  n : Int32,
 ) -> Unit {
   for i in 0..<m {
     for j in 0..<n {
@@ -54,8 +54,8 @@ pub fn scalar_gemv_f64(
   a : FixedArray[Double],
   x : FixedArray[Double],
   y : FixedArray[Double],
-  m : Int,
-  n : Int,
+  m : Int32,
+  n : Int32,
 ) -> Unit {
   for i in 0..<m {
     let mut acc = 0.0
@@ -71,8 +71,8 @@ pub fn scalar_gemv_f64(
 pub fn scalar_transpose_f64(
   a : FixedArray[Double],
   out : FixedArray[Double],
-  m : Int,
-  n : Int,
+  m : Int32,
+  n : Int32,
 ) -> Unit {
   for i in 0..<m {
     for j in 0..<n {

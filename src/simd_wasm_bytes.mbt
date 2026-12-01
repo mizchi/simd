@@ -14,16 +14,16 @@ let adler_weights : FixedArray[Byte] = {
 #borrow(data, weights)
 fn adler32_chunks(
   data : FixedArray[Byte],
-  offset : Int,
-  count16 : Int,
+  offset : Int32,
+  count16 : Int32,
   weights : FixedArray[Byte],
-  a : Int,
-  b : Int,
+  a : Int32,
+  b : Int32,
 ) -> Int64 =
   #|(func (param i32) (param i32) (param i32) (param i32) (param i32) (param i32) (result i64) (local i32) (local i32) (local i32) (local i32) (local v128) (local v128) (local v128) local.get 3 v128.load local.set 10 local.get 1 local.get 2 i32.const 4 i32.shl i32.add local.set 7 local.get 1 local.set 6 block loop local.get 6 local.get 7 i32.ge_s br_if 1 local.get 0 local.get 6 i32.add v128.load local.set 11 local.get 11 i16x8.extadd_pairwise_i8x16_u i32x4.extadd_pairwise_i16x8_u local.set 12 local.get 12 i32x4.extract_lane 0 local.get 12 i32x4.extract_lane 1 i32.add local.get 12 i32x4.extract_lane 2 i32.add local.get 12 i32x4.extract_lane 3 i32.add local.set 8 local.get 11 local.get 10 i16x8.extmul_low_i8x16_u i32x4.extadd_pairwise_i16x8_u local.get 11 local.get 10 i16x8.extmul_high_i8x16_u i32x4.extadd_pairwise_i16x8_u i32x4.add local.set 12 local.get 12 i32x4.extract_lane 0 local.get 12 i32x4.extract_lane 1 i32.add local.get 12 i32x4.extract_lane 2 i32.add local.get 12 i32x4.extract_lane 3 i32.add local.set 9 local.get 5 local.get 4 i32.const 4 i32.shl i32.add local.get 9 i32.add local.set 5 local.get 4 local.get 8 i32.add local.set 4 local.get 6 i32.const 16 i32.add local.set 6 br 0 end end local.get 5 i64.extend_i32_u i64.const 32 i64.shl local.get 4 i64.extend_i32_u i64.or)
 
 ///|
-fn popcount_bytes_v128(data : FixedArray[Byte], len : Int) -> Int {
+fn popcount_bytes_v128(data : FixedArray[Byte], len : Int32) -> Int32 {
   let vec_len = floor_i8x16_len(len)
   let count = for i = 0, count = 0; i < vec_len; {
     let lane_counts = i8x16_popcnt_sum(fixed_i8x16_load(data, i))
@@ -40,7 +40,7 @@ fn popcount_bytes_v128(data : FixedArray[Byte], len : Int) -> Int {
 
 ///|
 /// SIMD popcount of a byte buffer - wasm target: i8x16.popcnt + horizontal sum.
-pub fn popcount_bytes(data : FixedArray[Byte]) -> Int {
+pub fn popcount_bytes(data : FixedArray[Byte]) -> Int32 {
   let len = data.length()
   if len == 0 {
     return 0
@@ -52,10 +52,10 @@ pub fn popcount_bytes(data : FixedArray[Byte]) -> Int {
 #borrow(src, dst)
 fn memcpy_bytes_v128(
   src : FixedArray[Byte],
-  si : Int,
+  si : Int32,
   dst : FixedArray[Byte],
-  di : Int,
-  len : Int,
+  di : Int32,
+  len : Int32,
 ) -> Unit =
   #|(func (param i32) (param i32) (param i32) (param i32) (param i32) (local i32) (local i32) local.get 4 i32.const 4 i32.shr_s i32.const 4 i32.shl local.set 6 block loop local.get 5 local.get 6 i32.ge_s br_if 1 local.get 2 local.get 3 i32.add local.get 5 i32.add local.get 0 local.get 1 i32.add local.get 5 i32.add v128.load v128.store local.get 5 i32.const 16 i32.add local.set 5 br 0 end end block loop local.get 5 local.get 4 i32.ge_s br_if 1 local.get 2 local.get 3 i32.add local.get 5 i32.add local.get 0 local.get 1 i32.add local.get 5 i32.add i32.load8_u i32.store8 local.get 5 i32.const 1 i32.add local.set 5 br 0 end end)
 
@@ -63,10 +63,10 @@ fn memcpy_bytes_v128(
 /// SIMD memcpy - wasm target: 16-byte v128.load/v128.store chunks.
 pub fn memcpy_bytes(
   src : FixedArray[Byte],
-  si : Int,
+  si : Int32,
   dst : FixedArray[Byte],
-  di : Int,
-  len : Int,
+  di : Int32,
+  len : Int32,
 ) -> Unit {
   if len <= 0 {
     return
@@ -78,9 +78,9 @@ pub fn memcpy_bytes(
 #borrow(dst)
 fn memset_bytes_v128(
   dst : FixedArray[Byte],
-  off : Int,
-  len : Int,
-  value : Int,
+  off : Int32,
+  len : Int32,
+  value : Int32,
 ) -> Unit =
   #|(func (param i32) (param i32) (param i32) (param i32) (local i32) (local i32) (local v128) local.get 3 i8x16.splat local.set 6 local.get 2 i32.const 4 i32.shr_s i32.const 4 i32.shl local.set 5 block loop local.get 4 local.get 5 i32.ge_s br_if 1 local.get 0 local.get 1 i32.add local.get 4 i32.add local.get 6 v128.store local.get 4 i32.const 16 i32.add local.set 4 br 0 end end block loop local.get 4 local.get 2 i32.ge_s br_if 1 local.get 0 local.get 1 i32.add local.get 4 i32.add local.get 3 i32.store8 local.get 4 i32.const 1 i32.add local.set 4 br 0 end end)
 
@@ -88,8 +88,8 @@ fn memset_bytes_v128(
 /// SIMD memset - wasm target: i8x16.splat + 16-byte v128.store chunks.
 pub fn memset_bytes(
   dst : FixedArray[Byte],
-  off : Int,
-  len : Int,
+  off : Int32,
+  len : Int32,
   value : Byte,
 ) -> Unit {
   if len <= 0 {
@@ -103,8 +103,8 @@ pub fn memset_bytes(
 fn equal_bytes_v128(
   a : FixedArray[Byte],
   b : FixedArray[Byte],
-  len : Int,
-) -> Int =
+  len : Int32,
+) -> Int32 =
   #|(func (param i32) (param i32) (param i32) (result i32) (local i32) (local i32) (local i32) local.get 2 i32.const 4 i32.shr_s i32.const 4 i32.shl local.set 4 block loop local.get 3 local.get 4 i32.ge_s br_if 1 local.get 5 local.get 0 local.get 3 i32.add v128.load local.get 1 local.get 3 i32.add v128.load i8x16.eq i8x16.bitmask i32.const 65535 i32.ne i32.or local.set 5 local.get 3 i32.const 16 i32.add local.set 3 br 0 end end block loop local.get 3 local.get 2 i32.ge_s br_if 1 local.get 5 local.get 0 local.get 3 i32.add i32.load8_u local.get 1 local.get 3 i32.add i32.load8_u i32.ne i32.or local.set 5 local.get 3 i32.const 1 i32.add local.set 3 br 0 end end local.get 5 i32.eqz)
 
 ///|
@@ -113,7 +113,7 @@ fn equal_bytes_v128(
 pub fn equal_bytes(
   a : FixedArray[Byte],
   b : FixedArray[Byte],
-  len : Int,
+  len : Int32,
 ) -> Bool {
   if len <= 0 {
     return true
@@ -122,7 +122,11 @@ pub fn equal_bytes(
 }
 
 ///|
-fn find_byte_v128(data : FixedArray[Byte], len : Int, needle : Int) -> Int {
+fn find_byte_v128(
+  data : FixedArray[Byte],
+  len : Int32,
+  needle : Int32,
+) -> Int32 {
   let vec_len = floor_i8x16_len(len)
   let needle_v = i8x16_splat(needle)
   let found = for i = 0, found = -1; i < vec_len; {
@@ -143,7 +147,7 @@ fn find_byte_v128(data : FixedArray[Byte], len : Int, needle : Int) -> Int {
 ///|
 /// SIMD find first byte equal to `needle` - wasm target: i8x16.eq + bitmask
 /// with select-based update (no early break).
-pub fn find_byte(data : FixedArray[Byte], needle : Byte) -> Int {
+pub fn find_byte(data : FixedArray[Byte], needle : Byte) -> Int32 {
   let len = data.length()
   if len == 0 {
     return -1
@@ -153,13 +157,17 @@ pub fn find_byte(data : FixedArray[Byte], needle : Byte) -> Int {
 
 ///|
 #borrow(data)
-fn count_byte_v128(data : FixedArray[Byte], len : Int, needle : Int) -> Int =
+fn count_byte_v128(
+  data : FixedArray[Byte],
+  len : Int32,
+  needle : Int32,
+) -> Int32 =
   #|(func (param i32) (param i32) (param i32) (result i32) (local i32) (local i32) (local i32) (local v128) local.get 2 i8x16.splat local.set 6 local.get 1 i32.const 4 i32.shr_s i32.const 4 i32.shl local.set 4 block loop local.get 3 local.get 4 i32.ge_s br_if 1 local.get 5 local.get 0 local.get 3 i32.add v128.load local.get 6 i8x16.eq i8x16.bitmask i32.popcnt i32.add local.set 5 local.get 3 i32.const 16 i32.add local.set 3 br 0 end end block loop local.get 3 local.get 1 i32.ge_s br_if 1 local.get 5 local.get 0 local.get 3 i32.add i32.load8_u local.get 2 i32.eq i32.add local.set 5 local.get 3 i32.const 1 i32.add local.set 3 br 0 end end local.get 5)
 
 ///|
 /// SIMD count of bytes equal to `needle` - wasm target: i8x16.eq + bitmask +
 /// i32.popcnt.
-pub fn count_byte(data : FixedArray[Byte], needle : Byte) -> Int {
+pub fn count_byte(data : FixedArray[Byte], needle : Byte) -> Int32 {
   let len = data.length()
   if len == 0 {
     return 0
@@ -172,7 +180,7 @@ pub fn count_byte(data : FixedArray[Byte], needle : Byte) -> Int {
 /// non-ASCII byte, or `(len/16)*16` if every aligned chunk is pure ASCII.
 /// Uses select-based tracking to record the first hit without early exit.
 #borrow(data)
-fn first_non_ascii_chunk_v128(data : FixedArray[Byte], len : Int) -> Int {
+fn first_non_ascii_chunk_v128(data : FixedArray[Byte], len : Int32) -> Int32 {
   let vec_len = floor_i8x16_len(len)
   for i = 0, found = vec_len; i < vec_len; {
     let mask = i8x16_bitmask(fixed_i8x16_load(data, i))
@@ -210,7 +218,7 @@ pub fn validate_utf8_strict(data : FixedArray[Byte]) -> Bool {
 /// Fold each chunk's MSB-bitmask via OR, then check it's zero (no high bit
 /// set means pure ASCII). Tail bytes use `data[i] & 0x80`.
 #borrow(data)
-fn is_ascii_v128(data : FixedArray[Byte], len : Int) -> Int =
+fn is_ascii_v128(data : FixedArray[Byte], len : Int32) -> Int32 =
   #|(func (param i32) (param i32) (result i32) (local i32) (local i32) (local i32) local.get 1 i32.const 4 i32.shr_s i32.const 4 i32.shl local.set 3 block loop local.get 2 local.get 3 i32.ge_s br_if 1 local.get 4 local.get 0 local.get 2 i32.add v128.load i8x16.bitmask i32.or local.set 4 local.get 2 i32.const 16 i32.add local.set 2 br 0 end end block loop local.get 2 local.get 1 i32.ge_s br_if 1 local.get 4 local.get 0 local.get 2 i32.add i32.load8_u i32.const 128 i32.and i32.or local.set 4 local.get 2 i32.const 1 i32.add local.set 2 br 0 end end local.get 4 i32.eqz)
 
 ///|
@@ -226,7 +234,7 @@ pub fn is_ascii(data : FixedArray[Byte]) -> Bool {
 /// In-place ASCII A-Z → a-z via per-byte range mask:
 /// `delta = (v >= 'A') & (v <= 'Z') & 0x20`, then `v += delta`.
 #borrow(data)
-fn to_lower_ascii_v128(data : FixedArray[Byte], len : Int) -> Unit =
+fn to_lower_ascii_v128(data : FixedArray[Byte], len : Int32) -> Unit =
   #|(func (param i32) (param i32) (local i32) (local i32) (local v128) (local v128) (local v128) (local v128) i32.const 65 i8x16.splat local.set 4 i32.const 90 i8x16.splat local.set 5 i32.const 32 i8x16.splat local.set 6 local.get 1 i32.const 4 i32.shr_s i32.const 4 i32.shl local.set 3 block loop local.get 2 local.get 3 i32.ge_s br_if 1 local.get 0 local.get 2 i32.add v128.load local.set 7 local.get 0 local.get 2 i32.add local.get 7 local.get 4 i8x16.ge_s local.get 7 local.get 5 i8x16.le_s v128.and local.get 6 v128.and local.get 7 i8x16.add v128.store local.get 2 i32.const 16 i32.add local.set 2 br 0 end end block loop local.get 2 local.get 1 i32.ge_s br_if 1 local.get 0 local.get 2 i32.add local.get 0 local.get 2 i32.add i32.load8_u local.get 0 local.get 2 i32.add i32.load8_u i32.const 65 i32.ge_s local.get 0 local.get 2 i32.add i32.load8_u i32.const 90 i32.le_s i32.and i32.const 32 i32.mul i32.add i32.store8 local.get 2 i32.const 1 i32.add local.set 2 br 0 end end)
 
 ///|
@@ -241,7 +249,7 @@ pub fn to_lower_ascii(data : FixedArray[Byte]) -> Unit {
 ///|
 /// In-place ASCII a-z → A-Z (symmetric: subtract 32 when in range).
 #borrow(data)
-fn to_upper_ascii_v128(data : FixedArray[Byte], len : Int) -> Unit =
+fn to_upper_ascii_v128(data : FixedArray[Byte], len : Int32) -> Unit =
   #|(func (param i32) (param i32) (local i32) (local i32) (local v128) (local v128) (local v128) (local v128) i32.const 97 i8x16.splat local.set 4 i32.const 122 i8x16.splat local.set 5 i32.const 32 i8x16.splat local.set 6 local.get 1 i32.const 4 i32.shr_s i32.const 4 i32.shl local.set 3 block loop local.get 2 local.get 3 i32.ge_s br_if 1 local.get 0 local.get 2 i32.add v128.load local.set 7 local.get 0 local.get 2 i32.add local.get 7 local.get 7 local.get 4 i8x16.ge_s local.get 7 local.get 5 i8x16.le_s v128.and local.get 6 v128.and i8x16.sub v128.store local.get 2 i32.const 16 i32.add local.set 2 br 0 end end block loop local.get 2 local.get 1 i32.ge_s br_if 1 local.get 0 local.get 2 i32.add local.get 0 local.get 2 i32.add i32.load8_u local.get 0 local.get 2 i32.add i32.load8_u i32.const 97 i32.ge_s local.get 0 local.get 2 i32.add i32.load8_u i32.const 122 i32.le_s i32.and i32.const 32 i32.mul i32.sub i32.store8 local.get 2 i32.const 1 i32.add local.set 2 br 0 end end)
 
 ///|
@@ -257,11 +265,11 @@ pub fn to_upper_ascii(data : FixedArray[Byte]) -> Unit {
 /// SIMD Adler-32 - wasm target: v128 16-byte chunks with scalar tail.
 /// All arithmetic uses UInt so the unsigned i32 wrap inside one block
 /// (zlib's NMAX=5552) carries safely; mod is applied at block boundaries.
-pub fn adler32_bytes(data : FixedArray[Byte]) -> UInt {
-  let mod_adler : UInt = 65521
+pub fn adler32_bytes(data : FixedArray[Byte]) -> UInt32 {
+  let mod_adler : UInt32 = 65521
   let len = data.length()
-  let mut a : UInt = 1
-  let mut b : UInt = 0
+  let mut a : UInt32 = 1
+  let mut b : UInt32 = 0
   let mut i = 0
   while i < len {
     let remaining = len - i
@@ -302,12 +310,12 @@ pub fn adler32_bytes(data : FixedArray[Byte]) -> UInt {
 
 ///|
 #borrow(a, b)
-fn equal_bytes_b_v128(a : Bytes, b : Bytes, len : Int) -> Int =
+fn equal_bytes_b_v128(a : Bytes, b : Bytes, len : Int32) -> Int32 =
   #|(func (param i32) (param i32) (param i32) (result i32) (local i32) (local i32) (local i32) local.get 2 i32.const 4 i32.shr_s i32.const 4 i32.shl local.set 4 block loop local.get 3 local.get 4 i32.ge_s br_if 1 local.get 5 local.get 0 local.get 3 i32.add v128.load local.get 1 local.get 3 i32.add v128.load i8x16.eq i8x16.bitmask i32.const 65535 i32.ne i32.or local.set 5 local.get 3 i32.const 16 i32.add local.set 3 br 0 end end block loop local.get 3 local.get 2 i32.ge_s br_if 1 local.get 5 local.get 0 local.get 3 i32.add i32.load8_u local.get 1 local.get 3 i32.add i32.load8_u i32.ne i32.or local.set 5 local.get 3 i32.const 1 i32.add local.set 3 br 0 end end local.get 5 i32.eqz)
 
 ///|
 /// SIMD byte equality over `Bytes` (first `len` bytes) - wasm target.
-pub fn equal_bytes_b(a : Bytes, b : Bytes, len : Int) -> Bool {
+pub fn equal_bytes_b(a : Bytes, b : Bytes, len : Int32) -> Bool {
   if len <= 0 {
     return true
   }
@@ -316,7 +324,7 @@ pub fn equal_bytes_b(a : Bytes, b : Bytes, len : Int) -> Bool {
 
 ///|
 #borrow(data)
-fn find_byte_b_v128(data : Bytes, len : Int, needle : Int) -> Int {
+fn find_byte_b_v128(data : Bytes, len : Int32, needle : Int32) -> Int32 {
   let vec_len = floor_i8x16_len(len)
   let needle_v = i8x16_splat(needle)
   let found = for i = 0, found = -1; i < vec_len; {
@@ -336,7 +344,7 @@ fn find_byte_b_v128(data : Bytes, len : Int, needle : Int) -> Int {
 
 ///|
 /// SIMD find first byte equal to `needle` over `Bytes` - wasm target.
-pub fn find_byte_b(data : Bytes, needle : Byte) -> Int {
+pub fn find_byte_b(data : Bytes, needle : Byte) -> Int32 {
   let len = data.length()
   if len == 0 {
     return -1
@@ -346,12 +354,12 @@ pub fn find_byte_b(data : Bytes, needle : Byte) -> Int {
 
 ///|
 #borrow(data)
-fn count_byte_b_v128(data : Bytes, len : Int, needle : Int) -> Int =
+fn count_byte_b_v128(data : Bytes, len : Int32, needle : Int32) -> Int32 =
   #|(func (param i32) (param i32) (param i32) (result i32) (local i32) (local i32) (local i32) (local v128) local.get 2 i8x16.splat local.set 6 local.get 1 i32.const 4 i32.shr_s i32.const 4 i32.shl local.set 4 block loop local.get 3 local.get 4 i32.ge_s br_if 1 local.get 5 local.get 0 local.get 3 i32.add v128.load local.get 6 i8x16.eq i8x16.bitmask i32.popcnt i32.add local.set 5 local.get 3 i32.const 16 i32.add local.set 3 br 0 end end block loop local.get 3 local.get 1 i32.ge_s br_if 1 local.get 5 local.get 0 local.get 3 i32.add i32.load8_u local.get 2 i32.eq i32.add local.set 5 local.get 3 i32.const 1 i32.add local.set 3 br 0 end end local.get 5)
 
 ///|
 /// SIMD count of bytes equal to `needle` over `Bytes` - wasm target.
-pub fn count_byte_b(data : Bytes, needle : Byte) -> Int {
+pub fn count_byte_b(data : Bytes, needle : Byte) -> Int32 {
   let len = data.length()
   if len == 0 {
     return 0
@@ -361,7 +369,7 @@ pub fn count_byte_b(data : Bytes, needle : Byte) -> Int {
 
 ///|
 #borrow(data)
-fn is_ascii_b_v128(data : Bytes, len : Int) -> Int =
+fn is_ascii_b_v128(data : Bytes, len : Int32) -> Int32 =
   #|(func (param i32) (param i32) (result i32) (local i32) (local i32) (local i32) local.get 1 i32.const 4 i32.shr_s i32.const 4 i32.shl local.set 3 block loop local.get 2 local.get 3 i32.ge_s br_if 1 local.get 4 local.get 0 local.get 2 i32.add v128.load i8x16.bitmask i32.or local.set 4 local.get 2 i32.const 16 i32.add local.set 2 br 0 end end block loop local.get 2 local.get 1 i32.ge_s br_if 1 local.get 4 local.get 0 local.get 2 i32.add i32.load8_u i32.const 128 i32.and i32.or local.set 4 local.get 2 i32.const 1 i32.add local.set 2 br 0 end end local.get 4 i32.eqz)
 
 ///|
@@ -379,14 +387,19 @@ pub fn is_ascii_b(data : Bytes) -> Bool {
 /// SIMD 16-byte scan with early return on the first matching chunk (ctz gives
 /// the earliest lane), then a scalar tail. Backs the substring driver below.
 #borrow(data)
-fn find_byte_from_b(data : Bytes, len : Int, needle : Int, start : Int) -> Int =
+fn find_byte_from_b(
+  data : Bytes,
+  len : Int32,
+  needle : Int32,
+  start : Int32,
+) -> Int32 =
   #|(func (param i32) (param i32) (param i32) (param i32) (result i32) (local i32) (local i32) (local v128) local.get 2 i8x16.splat local.set 6 local.get 3 local.set 4 block loop local.get 4 i32.const 16 i32.add local.get 1 i32.gt_s br_if 1 local.get 0 local.get 4 i32.add v128.load local.get 6 i8x16.eq i8x16.bitmask local.set 5 local.get 5 i32.eqz i32.eqz if local.get 4 local.get 5 i32.ctz i32.add return end local.get 4 i32.const 16 i32.add local.set 4 br 0 end end block loop local.get 4 local.get 1 i32.ge_s br_if 1 local.get 0 local.get 4 i32.add i32.load8_u local.get 2 i32.eq if local.get 4 return end local.get 4 i32.const 1 i32.add local.set 4 br 0 end end i32.const -1)
 
 ///|
 /// SIMD substring search over `Bytes`: SIMD first-byte scan (`find_byte_from_b`)
 /// to jump to candidates, scalar verify of the remaining `needle` bytes.
 /// Returns the first index where `needle` occurs in `haystack`, or -1.
-pub fn find_bytes_b(haystack : Bytes, needle : Bytes) -> Int {
+pub fn find_bytes_b(haystack : Bytes, needle : Bytes) -> Int32 {
   let hl = haystack.length()
   let nl = needle.length()
   if nl == 0 {
@@ -426,12 +439,12 @@ pub fn find_bytes_b(haystack : Bytes, needle : Bytes) -> Int {
 /// early return of the highest matching lane (`31 - i32.clz(bitmask)`).
 /// locals: 3 = aligned-then-bitmask, 4 = pos, 5 = needle_v.
 #borrow(data)
-fn rfind_byte_b_v128(data : Bytes, len : Int, needle : Int) -> Int =
+fn rfind_byte_b_v128(data : Bytes, len : Int32, needle : Int32) -> Int32 =
   #|(func (param i32) (param i32) (param i32) (result i32) (local i32) (local i32) (local v128) local.get 2 i8x16.splat local.set 5 local.get 1 i32.const 4 i32.shr_s i32.const 4 i32.shl local.set 3 local.get 1 i32.const 1 i32.sub local.set 4 block loop local.get 4 local.get 3 i32.lt_s br_if 1 local.get 0 local.get 4 i32.add i32.load8_u local.get 2 i32.eq if local.get 4 return end local.get 4 i32.const 1 i32.sub local.set 4 br 0 end end local.get 3 i32.const 16 i32.sub local.set 4 block loop local.get 4 i32.const 0 i32.lt_s br_if 1 local.get 0 local.get 4 i32.add v128.load local.get 5 i8x16.eq i8x16.bitmask local.set 3 local.get 3 i32.eqz i32.eqz if local.get 4 i32.const 31 i32.add local.get 3 i32.clz i32.sub return end local.get 4 i32.const 16 i32.sub local.set 4 br 0 end end i32.const -1)
 
 ///|
 /// SIMD last occurrence of `needle` - wasm target: reverse i8x16.eq scan.
-pub fn rfind_byte_b(data : Bytes, needle : Byte) -> Int {
+pub fn rfind_byte_b(data : Bytes, needle : Byte) -> Int32 {
   let len = data.length()
   if len == 0 {
     return -1

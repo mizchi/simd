@@ -33,4 +33,3 @@ pub fn sha512_x2(Bytes, Bytes) -> (Bytes, Bytes)
 // Type aliases
 
 // Traits
-

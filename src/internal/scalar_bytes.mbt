@@ -3,11 +3,11 @@
 
 ///|
 /// Total number of 1-bits across a byte buffer (scalar popcount).
-pub fn scalar_popcount_bytes(data : FixedArray[Byte]) -> Int {
+pub fn scalar_popcount_bytes(data : FixedArray[Byte]) -> Int32 {
   let len = data.length()
   let mut acc = 0
   for i in 0..<len {
-    let mut v : UInt = data[i].to_int().reinterpret_as_uint()
+    let mut v : UInt32 = data[i].to_int().reinterpret_as_uint()
     while v != 0 {
       acc = acc + (v & 1).reinterpret_as_int()
       v = v >> 1
@@ -20,10 +20,10 @@ pub fn scalar_popcount_bytes(data : FixedArray[Byte]) -> Int {
 /// out[di..di+len] = src[si..si+len] (scalar byte copy).
 pub fn scalar_memcpy_bytes(
   src : FixedArray[Byte],
-  si : Int,
+  si : Int32,
   dst : FixedArray[Byte],
-  di : Int,
-  len : Int,
+  di : Int32,
+  len : Int32,
 ) -> Unit {
   for k in 0..<len {
     dst[di + k] = src[si + k]
@@ -34,8 +34,8 @@ pub fn scalar_memcpy_bytes(
 /// dst[off..off+len] = value (scalar byte fill).
 pub fn scalar_memset_bytes(
   dst : FixedArray[Byte],
-  off : Int,
-  len : Int,
+  off : Int32,
+  len : Int32,
   value : Byte,
 ) -> Unit {
   for k in 0..<len {
@@ -48,7 +48,7 @@ pub fn scalar_memset_bytes(
 pub fn scalar_equal_bytes(
   a : FixedArray[Byte],
   b : FixedArray[Byte],
-  len : Int,
+  len : Int32,
 ) -> Bool {
   for k in 0..<len {
     if a[k] != b[k] {
@@ -60,7 +60,7 @@ pub fn scalar_equal_bytes(
 
 ///|
 /// Index of first occurrence of `needle` in `data`, or -1 if not found.
-pub fn scalar_find_byte(data : FixedArray[Byte], needle : Byte) -> Int {
+pub fn scalar_find_byte(data : FixedArray[Byte], needle : Byte) -> Int32 {
   let len = data.length()
   for i in 0..<len {
     if data[i] == needle {
@@ -72,7 +72,7 @@ pub fn scalar_find_byte(data : FixedArray[Byte], needle : Byte) -> Int {
 
 ///|
 /// Count occurrences of `needle` in `data`.
-pub fn scalar_count_byte(data : FixedArray[Byte], needle : Byte) -> Int {
+pub fn scalar_count_byte(data : FixedArray[Byte], needle : Byte) -> Int32 {
   let len = data.length()
   let mut c = 0
   for i in 0..<len {
@@ -89,7 +89,10 @@ pub fn scalar_count_byte(data : FixedArray[Byte], needle : Byte) -> Int {
 /// bytes, and rejects 0x80..0xC1 leading bytes and 0xF5..0xFF entirely.
 /// Does NOT reject overlong, surrogate, or > U+10FFFF codepoints — that's
 /// a stricter pass than this one.
-pub fn scalar_validate_utf8_from(data : FixedArray[Byte], start : Int) -> Bool {
+pub fn scalar_validate_utf8_from(
+  data : FixedArray[Byte],
+  start : Int32,
+) -> Bool {
   let n = data.length()
   let mut i = start
   while i < n {
@@ -150,7 +153,7 @@ pub fn scalar_validate_utf8(data : FixedArray[Byte]) -> Bool {
 /// tight first-continuation-byte ranges per leading byte.
 pub fn scalar_validate_utf8_strict_from(
   data : FixedArray[Byte],
-  start : Int,
+  start : Int32,
 ) -> Bool {
   let n = data.length()
   let mut i = start
@@ -226,7 +229,7 @@ pub fn scalar_is_ascii(data : FixedArray[Byte]) -> Bool {
 // ---------------------------------------------------------------------------
 
 ///|
-pub fn scalar_equal_bytes_b(a : Bytes, b : Bytes, len : Int) -> Bool {
+pub fn scalar_equal_bytes_b(a : Bytes, b : Bytes, len : Int32) -> Bool {
   for k in 0..<len {
     if a[k] != b[k] {
       return false
@@ -236,7 +239,7 @@ pub fn scalar_equal_bytes_b(a : Bytes, b : Bytes, len : Int) -> Bool {
 }
 
 ///|
-pub fn scalar_find_byte_b(data : Bytes, needle : Byte) -> Int {
+pub fn scalar_find_byte_b(data : Bytes, needle : Byte) -> Int32 {
   let len = data.length()
   for i in 0..<len {
     if data[i] == needle {
@@ -247,7 +250,7 @@ pub fn scalar_find_byte_b(data : Bytes, needle : Byte) -> Int {
 }
 
 ///|
-pub fn scalar_count_byte_b(data : Bytes, needle : Byte) -> Int {
+pub fn scalar_count_byte_b(data : Bytes, needle : Byte) -> Int32 {
   let len = data.length()
   let mut c = 0
   for i in 0..<len {
@@ -271,7 +274,7 @@ pub fn scalar_is_ascii_b(data : Bytes) -> Bool {
 
 ///|
 /// First index where `needle` occurs in `haystack`, or -1 (naive scan).
-pub fn scalar_find_bytes_b(haystack : Bytes, needle : Bytes) -> Int {
+pub fn scalar_find_bytes_b(haystack : Bytes, needle : Bytes) -> Int32 {
   let nl = needle.length()
   if nl == 0 {
     return 0
@@ -303,7 +306,7 @@ pub fn scalar_find_bytes_b(haystack : Bytes, needle : Bytes) -> Int {
 
 ///|
 /// Last index where `data[i] == needle`, or -1 (scalar reverse scan).
-pub fn scalar_rfind_byte_b(data : Bytes, needle : Byte) -> Int {
+pub fn scalar_rfind_byte_b(data : Bytes, needle : Byte) -> Int32 {
   let len = data.length()
   for i = len - 1; i >= 0; i = i - 1 {
     if data[i] == needle {
@@ -339,7 +342,7 @@ pub fn scalar_to_upper_ascii(data : FixedArray[Byte]) -> Unit {
 
 ///|
 /// Adler-32 checksum (scalar).
-pub fn scalar_adler32(data : FixedArray[Byte]) -> UInt {
+pub fn scalar_adler32(data : FixedArray[Byte]) -> UInt32 {
   let mod_adler = 65521U
   let len = data.length()
   for i = 0, a = 1U, b = 0U; i < len; {

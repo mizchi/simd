@@ -1,5 +1,5 @@
 ///|
-fn bytes(vals : Array[Int]) -> FixedArray[Byte] {
+fn bytes(vals : Array[Int32]) -> FixedArray[Byte] {
   let arr = FixedArray::make(vals.length(), b'\x00')
   for i, v in vals {
     arr[i] = v.to_byte()
@@ -30,7 +30,7 @@ fn check(actual : FixedArray[Byte], expected : FixedArray[Byte]) -> Unit {
 
 ///|
 fn check_decode(input : FixedArray[Byte], expected : FixedArray[Byte]) -> Unit {
-  match base64_decode(input) {
+  match @simdcodec.base64_decode(input) {
     Some(b) => check(b, expected)
     None => abort("base64_decode returned None, expected Some")
   }
@@ -38,7 +38,7 @@ fn check_decode(input : FixedArray[Byte], expected : FixedArray[Byte]) -> Unit {
 
 ///|
 fn check_decode_none(input : FixedArray[Byte]) -> Unit {
-  match base64_decode(input) {
+  match @simdcodec.base64_decode(input) {
     Some(_) => abort("base64_decode returned Some, expected None")
     None => ()
   }
@@ -47,29 +47,35 @@ fn check_decode_none(input : FixedArray[Byte]) -> Unit {
 ///|
 /// RFC 4648 §10 test vectors expressed as ASCII byte arrays.
 test "base64_encode RFC 4648 vectors" {
-  check(base64_encode(bytes([])), bytes([]))
+  check(@simdcodec.base64_encode(bytes([])), bytes([]))
   // "f" -> "Zg=="
-  check(base64_encode(bytes([0x66])), bytes([0x5a, 0x67, 0x3d, 0x3d]))
+  check(
+    @simdcodec.base64_encode(bytes([0x66])),
+    bytes([0x5a, 0x67, 0x3d, 0x3d]),
+  )
   // "fo" -> "Zm8="
-  check(base64_encode(bytes([0x66, 0x6f])), bytes([0x5a, 0x6d, 0x38, 0x3d]))
+  check(
+    @simdcodec.base64_encode(bytes([0x66, 0x6f])),
+    bytes([0x5a, 0x6d, 0x38, 0x3d]),
+  )
   // "foo" -> "Zm9v"
   check(
-    base64_encode(bytes([0x66, 0x6f, 0x6f])),
+    @simdcodec.base64_encode(bytes([0x66, 0x6f, 0x6f])),
     bytes([0x5a, 0x6d, 0x39, 0x76]),
   )
   // "foob" -> "Zm9vYg=="
   check(
-    base64_encode(bytes([0x66, 0x6f, 0x6f, 0x62])),
+    @simdcodec.base64_encode(bytes([0x66, 0x6f, 0x6f, 0x62])),
     bytes([0x5a, 0x6d, 0x39, 0x76, 0x59, 0x67, 0x3d, 0x3d]),
   )
   // "fooba" -> "Zm9vYmE="
   check(
-    base64_encode(bytes([0x66, 0x6f, 0x6f, 0x62, 0x61])),
+    @simdcodec.base64_encode(bytes([0x66, 0x6f, 0x6f, 0x62, 0x61])),
     bytes([0x5a, 0x6d, 0x39, 0x76, 0x59, 0x6d, 0x45, 0x3d]),
   )
   // "foobar" -> "Zm9vYmFy"
   check(
-    base64_encode(bytes([0x66, 0x6f, 0x6f, 0x62, 0x61, 0x72])),
+    @simdcodec.base64_encode(bytes([0x66, 0x6f, 0x6f, 0x62, 0x61, 0x72])),
     bytes([0x5a, 0x6d, 0x39, 0x76, 0x59, 0x6d, 0x46, 0x79]),
   )
 }
@@ -103,12 +109,12 @@ test "roundtrip random sizes" {
       127, 128,
     ] {
     let input = FixedArray::make(size, b'\x00')
-    let mut seed : UInt = size.reinterpret_as_uint() * 2654435761U
+    let mut seed : UInt32 = size.reinterpret_as_uint() * 2654435761U
     for i in 0..<size {
       seed = seed * 1103515245U + 12345U
       input[i] = ((seed >> 8) & 0xFFU).reinterpret_as_int().to_byte()
     }
-    let encoded = base64_encode(input)
+    let encoded = @simdcodec.base64_encode(input)
     check_decode(encoded, input)
   }
 }
@@ -139,12 +145,12 @@ test "base64_decode handles full alphabet" {
   }
   alphabet[62] = b'+'
   alphabet[63] = b'/'
-  match base64_decode(alphabet) {
+  match @simdcodec.base64_decode(alphabet) {
     Some(b) => {
       if b.length() != 48 {
         abort("expected 48 decoded bytes")
       }
-      check(base64_encode(b), alphabet)
+      check(@simdcodec.base64_encode(b), alphabet)
     }
     None => abort("base64_decode of full alphabet returned None")
   }
@@ -159,7 +165,7 @@ test "base64_encode 16-byte non-ASCII round-trips" {
     0xff, 0xfe, 0xfd, 0xfc, 0xfb, 0xfa, 0xf9, 0xf8, 0xf7, 0xf6, 0xf5, 0xf4, 0xf3,
     0xf2, 0xf1, 0xf0,
   ])
-  match base64_decode(base64_encode(input)) {
+  match @simdcodec.base64_decode(@simdcodec.base64_encode(input)) {
     Some(round) => check(round, input)
     None => abort("base64_encode/base64_decode round-trip failed")
   }

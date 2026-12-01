@@ -9,22 +9,22 @@ pub struct SimdBufferF64 {
 }
 
 ///|
-pub fn SimdBufferF64::make(len : Int) -> SimdBufferF64 {
-  { data: FixedArray::make(len, 0.0) }
+pub fn SimdBufferF64::make(len : Int32) -> SimdBufferF64 {
+  { data: FixedArray::make(len, 0.0), }
 }
 
 ///|
-pub fn SimdBufferF64::length(self : SimdBufferF64) -> Int {
+pub fn SimdBufferF64::length(self : SimdBufferF64) -> Int32 {
   self.data.length()
 }
 
 ///|
-pub fn SimdBufferF64::get(self : SimdBufferF64, i : Int) -> Double {
+pub fn SimdBufferF64::get(self : SimdBufferF64, i : Int32) -> Double {
   self.data[i]
 }
 
 ///|
-pub fn SimdBufferF64::set(self : SimdBufferF64, i : Int, v : Double) -> Unit {
+pub fn SimdBufferF64::set(self : SimdBufferF64, i : Int32, v : Double) -> Unit {
   self.data[i] = v
 }
 
@@ -112,9 +112,9 @@ pub fn SimdBufferF64::matmul(
   a : SimdBufferF64,
   b_t : SimdBufferF64,
   c : SimdBufferF64,
-  m : Int,
-  k : Int,
-  n : Int,
+  m : Int32,
+  k : Int32,
+  n : Int32,
 ) -> Unit {
   @internal.scalar_matmul_f64(a.data, b_t.data, c.data, m, k, n)
 }
@@ -124,8 +124,8 @@ pub fn SimdBufferF64::gemv(
   a : SimdBufferF64,
   x : SimdBufferF64,
   y : SimdBufferF64,
-  m : Int,
-  n : Int,
+  m : Int32,
+  n : Int32,
 ) -> Unit {
   @internal.scalar_gemv_f64(a.data, x.data, y.data, m, n)
 }
@@ -134,8 +134,8 @@ pub fn SimdBufferF64::gemv(
 pub fn SimdBufferF64::transpose(
   a : SimdBufferF64,
   out : SimdBufferF64,
-  m : Int,
-  n : Int,
+  m : Int32,
+  n : Int32,
 ) -> Unit {
   @internal.scalar_transpose_f64(a.data, out.data, m, n)
 }

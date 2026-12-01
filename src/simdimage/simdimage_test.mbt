@@ -14,7 +14,7 @@ test "rgb_to_rgba" {
      b'\x00', b'\x00', b'\xFF', // blue
   ])
   let rgba = FixedArray::make(12, b'\x00')
-  rgb_to_rgba(rgb, b'\xFF', rgba)
+  @simdimage.rgb_to_rgba(rgb, b'\xFF', rgba)
   let r = rgba
   assert_true(
     (
@@ -46,7 +46,7 @@ test "rgb_to_rgba SIMD body + tail" {
     }
     let src = bytes_of(rgb)
     let rgba = FixedArray::make(npix * 4, b'\x00')
-    rgb_to_rgba(src, b'\xAB', rgba)
+    @simdimage.rgb_to_rgba(src, b'\xAB', rgba)
     for i in 0..<npix {
       assert_true(rgba[i * 4] == rgb[i * 3])
       assert_true(rgba[i * 4 + 1] == rgb[i * 3 + 1])
@@ -64,7 +64,7 @@ test "rgba_to_grayscale" {
      b'\xFF', b'\x00', b'\x00', b'\xFF', // red -> 76
   ])
   let gray = FixedArray::make(3, b'\x00')
-  rgba_to_grayscale(rgba, gray)
+  @simdimage.rgba_to_grayscale(rgba, gray)
   assert_true(
     (gray[0].to_int(), gray[1].to_int(), gray[2].to_int()) == (255, 0, 76),
   )
@@ -79,12 +79,12 @@ test "channel_extract / channel_merge round-trip" {
   let g_ch = FixedArray::make(2, b'\x00')
   let b_ch = FixedArray::make(2, b'\x00')
   let a_ch = FixedArray::make(2, b'\x00')
-  channel_extract(original, 0, r_ch)
-  channel_extract(original, 1, g_ch)
-  channel_extract(original, 2, b_ch)
-  channel_extract(original, 3, a_ch)
+  @simdimage.channel_extract(original, 0, r_ch)
+  @simdimage.channel_extract(original, 1, g_ch)
+  @simdimage.channel_extract(original, 2, b_ch)
+  @simdimage.channel_extract(original, 3, a_ch)
   let rebuilt = FixedArray::make(8, b'\x00')
-  channel_merge(
+  @simdimage.channel_merge(
     bytes_of(r_ch),
     bytes_of(g_ch),
     bytes_of(b_ch),
@@ -101,15 +101,15 @@ test "lerp at t=0, t=128, t=256" {
   let a = bytes_of([b'\x00', b'\x10', b'\xFF'])
   let b = bytes_of([b'\xFF', b'\x80', b'\x00'])
   let out = FixedArray::make(3, b'\x00')
-  lerp(a, b, 0, out)
+  @simdimage.lerp(a, b, 0, out)
   assert_true(
     (out[0].to_int(), out[1].to_int(), out[2].to_int()) == (0, 16, 255),
   )
-  lerp(a, b, 256, out)
+  @simdimage.lerp(a, b, 256, out)
   assert_true(
     (out[0].to_int(), out[1].to_int(), out[2].to_int()) == (255, 128, 0),
   )
-  lerp(a, b, 128, out)
+  @simdimage.lerp(a, b, 128, out)
   assert_true(
     (out[0].to_int(), out[1].to_int(), out[2].to_int()) == (127, 72, 127),
   )
@@ -119,7 +119,7 @@ test "lerp at t=0, t=128, t=256" {
 test "histogram counts byte occurrences" {
   let data = bytes_of([b'\x00', b'\x05', b'\x05', b'\xFF', b'\x05'])
   let bins = FixedArray::make(256, 0)
-  histogram(data, bins)
+  @simdimage.histogram(data, bins)
   assert_true(bins[0] == 1)
   assert_true(bins[5] == 3)
   assert_true(bins[255] == 1)
@@ -132,7 +132,7 @@ test "alpha_blend_solid: src over transparent dst" {
   for c in 4..<8 {
     dst[c] = b'\xFF'
   }
-  alpha_blend_solid(dst, b'\xFF', b'\x00', b'\x00', b'\xFF') // opaque red
+  @simdimage.alpha_blend_solid(dst, b'\xFF', b'\x00', b'\x00', b'\xFF') // opaque red
   assert_true(
     (
       dst[0].to_int(),
@@ -151,7 +151,7 @@ test "alpha_blend_solid: src over transparent dst" {
 ///|
 test "alpha_blend_solid: half-alpha src over white" {
   let dst = FixedArray::make(4, b'\xFF')
-  alpha_blend_solid(dst, b'\x80', b'\x00', b'\x00', b'\x80')
+  @simdimage.alpha_blend_solid(dst, b'\x80', b'\x00', b'\x00', b'\x80')
   assert_true(
     (dst[0].to_int(), dst[1].to_int(), dst[2].to_int(), dst[3].to_int()) ==
     (255, 127, 127, 255),
@@ -171,7 +171,7 @@ test "channel_extract SIMD body + tail (all channels)" {
     let rgba = bytes_of(raw)
     for ch in 0..<4 {
       let out = FixedArray::make(npix, b'\x00')
-      channel_extract(rgba, ch, out)
+      @simdimage.channel_extract(rgba, ch, out)
       for i in 0..<npix {
         assert_true(out[i] == raw[i * 4 + ch])
       }
@@ -193,7 +193,13 @@ test "channel_merge SIMD body + tail" {
       a[i] = ((i * 5 + 7) % 256).to_byte()
     }
     let out = FixedArray::make(npix * 4, b'\x00')
-    channel_merge(bytes_of(r), bytes_of(g), bytes_of(b), bytes_of(a), out)
+    @simdimage.channel_merge(
+      bytes_of(r),
+      bytes_of(g),
+      bytes_of(b),
+      bytes_of(a),
+      out,
+    )
     for i in 0..<npix {
       assert_true(out[i * 4] == r[i])
       assert_true(out[i * 4 + 1] == g[i])
@@ -216,7 +222,7 @@ test "lerp SIMD body + tail + edges" {
     let b = bytes_of(bf)
     for t in [0, 1, 64, 128, 200, 255, 256, -5, 300] {
       let out = FixedArray::make(len, b'\x00')
-      lerp(a, b, t, out)
+      @simdimage.lerp(a, b, t, out)
       let tc = if t < 0 { 0 } else if t > 256 { 256 } else { t }
       let inv = 256 - tc
       for i in 0..<len {
@@ -239,7 +245,7 @@ test "rgba_to_grayscale SIMD body + tail" {
     }
     let rgba = bytes_of(raw)
     let out = FixedArray::make(npix, b'\x00')
-    rgba_to_grayscale(rgba, out)
+    @simdimage.rgba_to_grayscale(rgba, out)
     for i in 0..<npix {
       let r = raw[i * 4].to_int()
       let g = raw[i * 4 + 1].to_int()
@@ -251,7 +257,7 @@ test "rgba_to_grayscale SIMD body + tail" {
 
 ///|
 test "alpha_blend_solid SIMD body + tail vs reference" {
-  fn blend(d : Int, inv : Int, sc : Int) -> Int {
+  fn blend(d : Int32, inv : Int32, sc : Int32) -> Int32 {
     let t = d * inv + 128
     let r = (t + (t >> 8)) >> 8
     let o = sc + r
@@ -278,7 +284,7 @@ test "alpha_blend_solid SIMD body + tail vs reference" {
         want[i * 4 + c] = blend(dst[i * 4 + c].to_int(), inv, src[c]).to_byte()
       }
     }
-    alpha_blend_solid(
+    @simdimage.alpha_blend_solid(
       dst,
       src[0].to_byte(),
       src[1].to_byte(),

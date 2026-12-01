@@ -1,5 +1,5 @@
 ///|
-fn make_bench_byte_array(size : Int) -> FixedArray[Byte] {
+fn make_bench_byte_array(size : Int32) -> FixedArray[Byte] {
   let arr = FixedArray::make(size, b'\x00')
   for i in 0..<size {
     arr[i] = (i % 256).to_byte()
@@ -12,7 +12,7 @@ fn make_bench_byte_array(size : Int) -> FixedArray[Byte] {
 // its comparison point without exposing internals).
 
 ///|
-fn ref_b64_char(v : Int) -> Byte {
+fn ref_b64_char(v : Int32) -> Byte {
   if v < 26 {
     (v + 65).to_byte()
   } else if v < 52 {
@@ -27,7 +27,7 @@ fn ref_b64_char(v : Int) -> Byte {
 }
 
 ///|
-fn ref_b64_val(c : Int) -> Int {
+fn ref_b64_val(c : Int32) -> Int32 {
   if c >= 65 && c <= 90 {
     c - 65
   } else if c >= 97 && c <= 122 {
@@ -77,7 +77,7 @@ fn ref_encode(input : FixedArray[Byte], out : FixedArray[Byte]) -> Unit {
 }
 
 ///|
-fn ref_decode(input : FixedArray[Byte], out : FixedArray[Byte]) -> Int? {
+fn ref_decode(input : FixedArray[Byte], out : FixedArray[Byte]) -> Int32? {
   let n = input.length()
   if n == 0 {
     return Some(0)

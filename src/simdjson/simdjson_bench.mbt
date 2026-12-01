@@ -3,9 +3,9 @@
 ///|
 /// Build a JSON-shaped buffer of ~`target` bytes by repeating a fixed
 /// template.
-fn bench_json_buf(target : Int) -> @simd_buffer.SimdBufferBytes {
+fn bench_json_buf(target : Int32) -> @simd_buffer.SimdBufferBytes {
   let chunk = "{\"id\":1234,\"name\":\"alice\",\"tags\":[\"a\",\"bb\",\"ccc\"],\"meta\":{\"k\":\"v\",\"n\":-1.5e+10},\"path\":\"/x/y\\\\z\\\"q\"},"
-  let sb = StringBuilder::new()
+  let sb = StringBuilder()
   while sb.to_string().length() < target {
     sb.write_string(chunk)
   }

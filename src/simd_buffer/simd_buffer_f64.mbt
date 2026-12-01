@@ -2,21 +2,21 @@
 /// f64 sibling of `SimdBuffer`. Same allocator + linear-memory layout, just
 /// with 8-byte elements. Targets wasm + wasm-gc.
 pub struct SimdBufferF64 {
-  addr : Int // 16-byte aligned base address
-  len : Int // number of f64 elements
+  addr : Int32 // 16-byte aligned base address
+  len : Int32 // number of f64 elements
 }
 
 ///|
-pub fn SimdBufferF64::make(len : Int) -> SimdBufferF64 {
+pub fn SimdBufferF64::make(len : Int32) -> SimdBufferF64 {
   // 8 bytes per f64 + 16 trailing slack so the final v128.load (16 bytes
   // = 2 f64s) doesn't read past the allocated region.
   let bytes = len * 8 + 16
   let addr = buf_alloc(bytes)
-  { addr, len }
+  { addr, len, }
 }
 
 ///|
-pub fn SimdBufferF64::length(self : SimdBufferF64) -> Int {
+pub fn SimdBufferF64::length(self : SimdBufferF64) -> Int32 {
   self.len
 }
 
@@ -29,12 +29,12 @@ pub fn SimdBufferF64::length(self : SimdBufferF64) -> Int {
 /// no linear-memory address — this method is intentionally not defined
 /// there, so calling it makes the call site wasm-target-only by
 /// construction.
-pub fn SimdBufferF64::raw_addr(self : SimdBufferF64) -> Int {
+pub fn SimdBufferF64::raw_addr(self : SimdBufferF64) -> Int32 {
   self.addr
 }
 
 ///|
-pub fn SimdBufferF64::get(self : SimdBufferF64, i : Int) -> Double {
+pub fn SimdBufferF64::get(self : SimdBufferF64, i : Int32) -> Double {
   if i < 0 || i >= self.len {
     abort("SimdBufferF64.get: index out of bounds")
   }
@@ -42,7 +42,7 @@ pub fn SimdBufferF64::get(self : SimdBufferF64, i : Int) -> Double {
 }
 
 ///|
-pub fn SimdBufferF64::set(self : SimdBufferF64, i : Int, v : Double) -> Unit {
+pub fn SimdBufferF64::set(self : SimdBufferF64, i : Int32, v : Double) -> Unit {
   if i < 0 || i >= self.len {
     abort("SimdBufferF64.set: index out of bounds")
   }
@@ -77,9 +77,9 @@ pub fn SimdBufferF64::matmul(
   a : SimdBufferF64,
   b_t : SimdBufferF64,
   c : SimdBufferF64,
-  m : Int,
-  k : Int,
-  n : Int,
+  m : Int32,
+  k : Int32,
+  n : Int32,
 ) -> Unit {
   if m == 0 || n == 0 {
     return
@@ -102,8 +102,8 @@ pub fn SimdBufferF64::gemv(
   a : SimdBufferF64,
   x : SimdBufferF64,
   y : SimdBufferF64,
-  m : Int,
-  n : Int,
+  m : Int32,
+  n : Int32,
 ) -> Unit {
   if m == 0 || n == 0 {
     return
@@ -121,11 +121,11 @@ pub fn SimdBufferF64::gemv(
 //      but accepting raw i32 addresses instead of FixedArray params) ----
 
 ///|
-fn buf_load_f64(addr : Int) -> Double =
+fn buf_load_f64(addr : Int32) -> Double =
   #|(func (param i32) (result f64) local.get 0 f64.load)
 
 ///|
-fn buf_store_f64(addr : Int, v : Double) -> Unit =
+fn buf_store_f64(addr : Int32, v : Double) -> Unit =
   #|(func (param i32) (param f64) local.get 0 local.get 1 f64.store)
 
 ///|
@@ -133,20 +133,20 @@ fn buf_store_f64(addr : Int, v : Double) -> Unit =
 /// body as `dot_f64_range` in `simd_wasm_f64.mbt`; both target i32-address
 /// params at the wasm level.
 fn buf_dot_f64_range(
-  a_addr : Int,
-  a_off : Int,
-  b_addr : Int,
-  b_off : Int,
-  k : Int,
+  a_addr : Int32,
+  a_off : Int32,
+  b_addr : Int32,
+  b_off : Int32,
+  k : Int32,
 ) -> Double =
   #|(func (param i32) (param i32) (param i32) (param i32) (param i32) (result f64) (local i32) (local i32) (local f64) (local v128) i32.const 0 f64.convert_i32_s f64x2.splat local.set 8 local.get 4 i32.const 1 i32.shr_s i32.const 1 i32.shl local.set 6 block loop local.get 5 local.get 6 i32.ge_s br_if 1 local.get 8 local.get 0 local.get 1 local.get 5 i32.add i32.const 3 i32.shl i32.add v128.load local.get 2 local.get 3 local.get 5 i32.add i32.const 3 i32.shl i32.add v128.load f64x2.mul f64x2.add local.set 8 local.get 5 i32.const 2 i32.add local.set 5 br 0 end end local.get 8 f64x2.extract_lane 0 local.get 8 f64x2.extract_lane 1 f64.add local.set 7 block loop local.get 5 local.get 4 i32.ge_s br_if 1 local.get 7 local.get 0 local.get 1 local.get 5 i32.add i32.const 3 i32.shl i32.add f64.load local.get 2 local.get 3 local.get 5 i32.add i32.const 3 i32.shl i32.add f64.load f64.mul f64.add local.set 7 local.get 5 i32.const 1 i32.add local.set 5 br 0 end end local.get 7)
 
 ///|
-fn buf_sum_f64(addr : Int, len : Int) -> Double =
+fn buf_sum_f64(addr : Int32, len : Int32) -> Double =
   #|(func (param i32) (param i32) (result f64) (local i32) (local i32) (local f64) (local v128) i32.const 0 f64.convert_i32_s f64x2.splat local.set 5 local.get 1 i32.const 1 i32.shr_s i32.const 1 i32.shl local.set 3 block loop local.get 2 local.get 3 i32.ge_s br_if 1 local.get 5 local.get 0 local.get 2 i32.const 3 i32.shl i32.add v128.load f64x2.add local.set 5 local.get 2 i32.const 2 i32.add local.set 2 br 0 end end local.get 5 f64x2.extract_lane 0 local.get 5 f64x2.extract_lane 1 f64.add local.set 4 block loop local.get 2 local.get 1 i32.ge_s br_if 1 local.get 4 local.get 0 local.get 2 i32.const 3 i32.shl i32.add f64.load f64.add local.set 4 local.get 2 i32.const 1 i32.add local.set 2 br 0 end end local.get 4)
 
 ///|
-fn buf_dot_f64(a_addr : Int, b_addr : Int, len : Int) -> Double =
+fn buf_dot_f64(a_addr : Int32, b_addr : Int32, len : Int32) -> Double =
   #|(func (param i32) (param i32) (param i32) (result f64) (local i32) (local i32) (local f64) (local v128) i32.const 0 f64.convert_i32_s f64x2.splat local.set 6 local.get 2 i32.const 1 i32.shr_s i32.const 1 i32.shl local.set 4 block loop local.get 3 local.get 4 i32.ge_s br_if 1 local.get 6 local.get 0 local.get 3 i32.const 3 i32.shl i32.add v128.load local.get 1 local.get 3 i32.const 3 i32.shl i32.add v128.load f64x2.mul f64x2.add local.set 6 local.get 3 i32.const 2 i32.add local.set 3 br 0 end end local.get 6 f64x2.extract_lane 0 local.get 6 f64x2.extract_lane 1 f64.add local.set 5 block loop local.get 3 local.get 2 i32.ge_s br_if 1 local.get 5 local.get 0 local.get 3 i32.const 3 i32.shl i32.add f64.load local.get 1 local.get 3 i32.const 3 i32.shl i32.add f64.load f64.mul f64.add local.set 5 local.get 3 i32.const 1 i32.add local.set 3 br 0 end end local.get 5)
 
 // ---- element-wise ----
@@ -272,35 +272,35 @@ fn f64_bin_check(
 // ---- inline-WAT primitives (copied from simd_wasm_f64.mbt) ----
 
 ///|
-fn buf_add_f64(a : Int, b : Int, out : Int, len : Int) -> Unit =
+fn buf_add_f64(a : Int32, b : Int32, out : Int32, len : Int32) -> Unit =
   #|(func (param i32) (param i32) (param i32) (param i32) (local i32) (local i32) local.get 3 i32.const 1 i32.shr_s i32.const 1 i32.shl local.set 5 block loop local.get 4 local.get 5 i32.ge_s br_if 1 local.get 2 local.get 4 i32.const 3 i32.shl i32.add local.get 0 local.get 4 i32.const 3 i32.shl i32.add v128.load local.get 1 local.get 4 i32.const 3 i32.shl i32.add v128.load f64x2.add v128.store local.get 4 i32.const 2 i32.add local.set 4 br 0 end end block loop local.get 4 local.get 3 i32.ge_s br_if 1 local.get 2 local.get 4 i32.const 3 i32.shl i32.add local.get 0 local.get 4 i32.const 3 i32.shl i32.add f64.load local.get 1 local.get 4 i32.const 3 i32.shl i32.add f64.load f64.add f64.store local.get 4 i32.const 1 i32.add local.set 4 br 0 end end)
 
 ///|
-fn buf_sub_f64(a : Int, b : Int, out : Int, len : Int) -> Unit =
+fn buf_sub_f64(a : Int32, b : Int32, out : Int32, len : Int32) -> Unit =
   #|(func (param i32) (param i32) (param i32) (param i32) (local i32) (local i32) local.get 3 i32.const 1 i32.shr_s i32.const 1 i32.shl local.set 5 block loop local.get 4 local.get 5 i32.ge_s br_if 1 local.get 2 local.get 4 i32.const 3 i32.shl i32.add local.get 0 local.get 4 i32.const 3 i32.shl i32.add v128.load local.get 1 local.get 4 i32.const 3 i32.shl i32.add v128.load f64x2.sub v128.store local.get 4 i32.const 2 i32.add local.set 4 br 0 end end block loop local.get 4 local.get 3 i32.ge_s br_if 1 local.get 2 local.get 4 i32.const 3 i32.shl i32.add local.get 0 local.get 4 i32.const 3 i32.shl i32.add f64.load local.get 1 local.get 4 i32.const 3 i32.shl i32.add f64.load f64.sub f64.store local.get 4 i32.const 1 i32.add local.set 4 br 0 end end)
 
 ///|
-fn buf_mul_f64(a : Int, b : Int, out : Int, len : Int) -> Unit =
+fn buf_mul_f64(a : Int32, b : Int32, out : Int32, len : Int32) -> Unit =
   #|(func (param i32) (param i32) (param i32) (param i32) (local i32) (local i32) local.get 3 i32.const 1 i32.shr_s i32.const 1 i32.shl local.set 5 block loop local.get 4 local.get 5 i32.ge_s br_if 1 local.get 2 local.get 4 i32.const 3 i32.shl i32.add local.get 0 local.get 4 i32.const 3 i32.shl i32.add v128.load local.get 1 local.get 4 i32.const 3 i32.shl i32.add v128.load f64x2.mul v128.store local.get 4 i32.const 2 i32.add local.set 4 br 0 end end block loop local.get 4 local.get 3 i32.ge_s br_if 1 local.get 2 local.get 4 i32.const 3 i32.shl i32.add local.get 0 local.get 4 i32.const 3 i32.shl i32.add f64.load local.get 1 local.get 4 i32.const 3 i32.shl i32.add f64.load f64.mul f64.store local.get 4 i32.const 1 i32.add local.set 4 br 0 end end)
 
 ///|
-fn buf_div_f64(a : Int, b : Int, out : Int, len : Int) -> Unit =
+fn buf_div_f64(a : Int32, b : Int32, out : Int32, len : Int32) -> Unit =
   #|(func (param i32) (param i32) (param i32) (param i32) (local i32) (local i32) local.get 3 i32.const 1 i32.shr_s i32.const 1 i32.shl local.set 5 block loop local.get 4 local.get 5 i32.ge_s br_if 1 local.get 2 local.get 4 i32.const 3 i32.shl i32.add local.get 0 local.get 4 i32.const 3 i32.shl i32.add v128.load local.get 1 local.get 4 i32.const 3 i32.shl i32.add v128.load f64x2.div v128.store local.get 4 i32.const 2 i32.add local.set 4 br 0 end end block loop local.get 4 local.get 3 i32.ge_s br_if 1 local.get 2 local.get 4 i32.const 3 i32.shl i32.add local.get 0 local.get 4 i32.const 3 i32.shl i32.add f64.load local.get 1 local.get 4 i32.const 3 i32.shl i32.add f64.load f64.div f64.store local.get 4 i32.const 1 i32.add local.set 4 br 0 end end)
 
 ///|
-fn buf_sqrt_f64(a : Int, out : Int, len : Int) -> Unit =
+fn buf_sqrt_f64(a : Int32, out : Int32, len : Int32) -> Unit =
   #|(func (param i32) (param i32) (param i32) (local i32) (local i32) local.get 2 i32.const 1 i32.shr_s i32.const 1 i32.shl local.set 4 block loop local.get 3 local.get 4 i32.ge_s br_if 1 local.get 1 local.get 3 i32.const 3 i32.shl i32.add local.get 0 local.get 3 i32.const 3 i32.shl i32.add v128.load f64x2.sqrt v128.store local.get 3 i32.const 2 i32.add local.set 3 br 0 end end block loop local.get 3 local.get 2 i32.ge_s br_if 1 local.get 1 local.get 3 i32.const 3 i32.shl i32.add local.get 0 local.get 3 i32.const 3 i32.shl i32.add f64.load f64.sqrt f64.store local.get 3 i32.const 1 i32.add local.set 3 br 0 end end)
 
 ///|
-fn buf_min_elem_f64(a : Int, b : Int, out : Int, len : Int) -> Unit =
+fn buf_min_elem_f64(a : Int32, b : Int32, out : Int32, len : Int32) -> Unit =
   #|(func (param i32) (param i32) (param i32) (param i32) (local i32) (local i32) local.get 3 i32.const 1 i32.shr_s i32.const 1 i32.shl local.set 5 block loop local.get 4 local.get 5 i32.ge_s br_if 1 local.get 2 local.get 4 i32.const 3 i32.shl i32.add local.get 0 local.get 4 i32.const 3 i32.shl i32.add v128.load local.get 1 local.get 4 i32.const 3 i32.shl i32.add v128.load f64x2.min v128.store local.get 4 i32.const 2 i32.add local.set 4 br 0 end end block loop local.get 4 local.get 3 i32.ge_s br_if 1 local.get 2 local.get 4 i32.const 3 i32.shl i32.add local.get 0 local.get 4 i32.const 3 i32.shl i32.add f64.load local.get 1 local.get 4 i32.const 3 i32.shl i32.add f64.load local.get 0 local.get 4 i32.const 3 i32.shl i32.add f64.load local.get 1 local.get 4 i32.const 3 i32.shl i32.add f64.load f64.lt select f64.store local.get 4 i32.const 1 i32.add local.set 4 br 0 end end)
 
 ///|
-fn buf_max_elem_f64(a : Int, b : Int, out : Int, len : Int) -> Unit =
+fn buf_max_elem_f64(a : Int32, b : Int32, out : Int32, len : Int32) -> Unit =
   #|(func (param i32) (param i32) (param i32) (param i32) (local i32) (local i32) local.get 3 i32.const 1 i32.shr_s i32.const 1 i32.shl local.set 5 block loop local.get 4 local.get 5 i32.ge_s br_if 1 local.get 2 local.get 4 i32.const 3 i32.shl i32.add local.get 0 local.get 4 i32.const 3 i32.shl i32.add v128.load local.get 1 local.get 4 i32.const 3 i32.shl i32.add v128.load f64x2.max v128.store local.get 4 i32.const 2 i32.add local.set 4 br 0 end end block loop local.get 4 local.get 3 i32.ge_s br_if 1 local.get 2 local.get 4 i32.const 3 i32.shl i32.add local.get 0 local.get 4 i32.const 3 i32.shl i32.add f64.load local.get 1 local.get 4 i32.const 3 i32.shl i32.add f64.load local.get 0 local.get 4 i32.const 3 i32.shl i32.add f64.load local.get 1 local.get 4 i32.const 3 i32.shl i32.add f64.load f64.gt select f64.store local.get 4 i32.const 1 i32.add local.set 4 br 0 end end)
 
 ///|
-fn buf_var_f64_pass2(addr : Int, len : Int, mu : Double) -> Double =
+fn buf_var_f64_pass2(addr : Int32, len : Int32, mu : Double) -> Double =
   #|(func (param i32) (param i32) (param f64) (result f64) (local i32) (local i32) (local f64) (local f64) (local v128) (local v128) (local v128) local.get 2 f64x2.splat local.set 7 i32.const 0 f64.convert_i32_s f64x2.splat local.set 8 local.get 1 i32.const 1 i32.shr_s i32.const 1 i32.shl local.set 4 block loop local.get 3 local.get 4 i32.ge_s br_if 1 local.get 8 local.get 0 local.get 3 i32.const 3 i32.shl i32.add v128.load local.get 7 f64x2.sub local.tee 9 local.get 9 f64x2.mul f64x2.add local.set 8 local.get 3 i32.const 2 i32.add local.set 3 br 0 end end local.get 8 f64x2.extract_lane 0 local.get 8 f64x2.extract_lane 1 f64.add local.set 6 block loop local.get 3 local.get 1 i32.ge_s br_if 1 local.get 6 local.get 0 local.get 3 i32.const 3 i32.shl i32.add f64.load local.get 2 f64.sub local.tee 5 local.get 5 f64.mul f64.add local.set 6 local.get 3 i32.const 1 i32.add local.set 3 br 0 end end local.get 6)
 
 // ---- transpose ----
@@ -312,8 +312,8 @@ fn buf_var_f64_pass2(addr : Int, len : Int, mu : Double) -> Double =
 pub fn SimdBufferF64::transpose(
   a : SimdBufferF64,
   out : SimdBufferF64,
-  m : Int,
-  n : Int,
+  m : Int32,
+  n : Int32,
 ) -> Unit {
   if m == 0 || n == 0 {
     return
@@ -347,11 +347,11 @@ pub fn SimdBufferF64::transpose(
 
 ///|
 fn buf_transpose_2x2_block_f64(
-  a : Int,
-  in_off : Int,
-  out : Int,
-  out_off : Int,
-  n : Int,
-  m : Int,
+  a : Int32,
+  in_off : Int32,
+  out : Int32,
+  out_off : Int32,
+  n : Int32,
+  m : Int32,
 ) -> Unit =
   #|(func (param i32) (param i32) (param i32) (param i32) (param i32) (param i32) (local v128) (local v128) local.get 0 local.get 1 i32.const 3 i32.shl i32.add v128.load local.set 6 local.get 0 local.get 1 local.get 4 i32.add i32.const 3 i32.shl i32.add v128.load local.set 7 local.get 2 local.get 3 i32.const 3 i32.shl i32.add local.get 6 local.get 7 i8x16.shuffle 0 1 2 3 4 5 6 7 16 17 18 19 20 21 22 23 v128.store local.get 2 local.get 3 local.get 5 i32.add i32.const 3 i32.shl i32.add local.get 6 local.get 7 i8x16.shuffle 8 9 10 11 12 13 14 15 24 25 26 27 28 29 30 31 v128.store)

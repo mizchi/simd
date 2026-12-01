@@ -62,7 +62,7 @@ pub fn rgba_to_grayscale(src : Bytes, out : FixedArray[Byte]) -> Unit {
 ///|
 /// Extract one channel from an interleaved RGBA buffer. `ch in 0..3`.
 /// `src.length() == n * 4`, `out.length() == n`.
-pub fn channel_extract(src : Bytes, ch : Int, out : FixedArray[Byte]) -> Unit {
+pub fn channel_extract(src : Bytes, ch : Int32, out : FixedArray[Byte]) -> Unit {
   if ch < 0 || ch >= 4 {
     abort("@simdimage.channel_extract: ch must be 0..3")
   }
@@ -111,7 +111,7 @@ pub fn channel_merge(
 /// Byte-wise linear interpolation: `out[i] = (a[i] * (256 - t) + b[i] * t) >> 8`
 /// where `t` is the integer interpolation factor in `0..=256` (0 -> a only,
 /// 256 -> b only). All three buffers must have the same length.
-pub fn lerp(a : Bytes, b : Bytes, t : Int, out : FixedArray[Byte]) -> Unit {
+pub fn lerp(a : Bytes, b : Bytes, t : Int32, out : FixedArray[Byte]) -> Unit {
   let n = a.length()
   if b.length() != n || out.length() != n {
     abort("@simdimage.lerp: length mismatch")
@@ -185,7 +185,7 @@ pub fn alpha_blend_solid(
 /// 256-bin byte histogram. `bins.length() >= 256`; each `bins[v]` is
 /// incremented by the count of bytes equal to `v` in `src`. Scalar on every
 /// target (wasm SIMD has no efficient scatter for unbounded bin counts).
-pub fn histogram(src : Bytes, bins : FixedArray[Int]) -> Unit {
+pub fn histogram(src : Bytes, bins : FixedArray[Int32]) -> Unit {
   if bins.length() < 256 {
     abort("@simdimage.histogram: bins must have at least 256 slots")
   }

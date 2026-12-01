@@ -34,7 +34,7 @@
 /// header; on wasm-gc this is a net loss vs the scalar `sum` (the copy hop +
 /// per-call allocation outweigh a single reduction pass). Use only when you
 /// already hold the data in a reused `@simd_buffer.SimdBuffer`.
-pub fn sum_via_buffer(a : FixedArray[Int]) -> Int {
+pub fn sum_via_buffer(a : FixedArray[Int32]) -> Int32 {
   let buf = @simd_buffer.SimdBuffer::from_array(a)
   buf.sum()
 }
@@ -42,7 +42,7 @@ pub fn sum_via_buffer(a : FixedArray[Int]) -> Int {
 ///|
 /// Buffer-backed `dot`. Same result as `@simdcore.dot`. SLOW — see the file
 /// header; net loss on wasm-gc for the same reason as `sum_via_buffer`.
-pub fn dot_via_buffer(a : FixedArray[Int], b : FixedArray[Int]) -> Int {
+pub fn dot_via_buffer(a : FixedArray[Int32], b : FixedArray[Int32]) -> Int32 {
   let ba = @simd_buffer.SimdBuffer::from_array(a)
   let bb = @simd_buffer.SimdBuffer::from_array(b)
   @simd_buffer.SimdBuffer::dot(ba, bb)
@@ -56,7 +56,7 @@ pub fn dot_via_buffer(a : FixedArray[Int], b : FixedArray[Int]) -> Int {
 /// real win pre-allocate `buf` + `scratch` and call `@simd_buffer.SimdBuffer::
 /// sort` directly. Provided here for API parity — like `@simdcore.sort` it
 /// sorts `a` IN PLACE (returns `Unit`).
-pub fn sort_via_buffer(a : FixedArray[Int]) -> Unit {
+pub fn sort_via_buffer(a : FixedArray[Int32]) -> Unit {
   let buf = @simd_buffer.SimdBuffer::from_array(a)
   let scratch = @simd_buffer.SimdBuffer::make(a.length())
   @simd_buffer.SimdBuffer::sort(buf, scratch)

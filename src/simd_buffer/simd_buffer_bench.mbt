@@ -1,5 +1,5 @@
 ///|
-fn scalar_sum(b : SimdBuffer) -> Int {
+fn scalar_sum(b : SimdBuffer) -> Int32 {
   let mut acc = 0
   let n = b.length()
   for i in 0..<n {
@@ -46,9 +46,9 @@ fn scalar_matmul(
   a : SimdBufferF64,
   b_t : SimdBufferF64,
   c : SimdBufferF64,
-  m : Int,
-  k : Int,
-  n : Int,
+  m : Int32,
+  k : Int32,
+  n : Int32,
 ) -> Unit {
   for i in 0..<m {
     for j in 0..<n {
@@ -228,7 +228,7 @@ test "bench/i32 sort 1024" (bb : @bench.T) {
   let n = 1024
   let ring = SimdBufferRing::make(n * 4 * 4)
   let template = SimdBuffer::make(n)
-  let mut seed : UInt = 0x12345678U
+  let mut seed : UInt32 = 0x12345678U
   for i in 0..<n {
     seed = seed * 1103515245U + 12345U
     template.set(i, (seed >> 8).reinterpret_as_int() % 1000)
@@ -401,7 +401,7 @@ test "bench/ASCII case (4096)" (bb : @bench.T) {
 // ---------------------------------------------------------------------------
 
 ///|
-fn scalar_fa_sum(a : FixedArray[Int]) -> Int {
+fn scalar_fa_sum(a : FixedArray[Int32]) -> Int32 {
   let mut acc = 0
   for i in 0..<a.length() {
     acc = acc + a[i]
@@ -429,7 +429,7 @@ test "bench/optionA i32 sum 1024" (bb : @bench.T) {
 }
 
 ///|
-fn scalar_fa_dot(a : FixedArray[Int], b : FixedArray[Int]) -> Int {
+fn scalar_fa_dot(a : FixedArray[Int32], b : FixedArray[Int32]) -> Int32 {
   let mut acc = 0
   for i in 0..<a.length() {
     acc = acc + a[i] * b[i]
@@ -457,7 +457,7 @@ test "bench/optionA i32 dot 1024" (bb : @bench.T) {
 }
 
 ///|
-fn scalar_fa_sort(a : FixedArray[Int]) -> FixedArray[Int] {
+fn scalar_fa_sort(a : FixedArray[Int32]) -> FixedArray[Int32] {
   let copy = FixedArray::make(a.length(), 0)
   for i in 0..<a.length() {
     copy[i] = a[i]
@@ -486,7 +486,7 @@ test "bench/optionA i32 sort 1024 (array out)" (bb : @bench.T) {
 }
 
 ///|
-fn scalar_fa_popcount(a : FixedArray[Byte]) -> Int {
+fn scalar_fa_popcount(a : FixedArray[Byte]) -> Int32 {
   let mut acc = 0
   for i in 0..<a.length() {
     let mut v = a[i].to_int()
@@ -516,7 +516,7 @@ test "bench/optionA bytes popcount 4096" (bb : @bench.T) {
 }
 
 ///|
-fn scalar_fa_adler32(a : FixedArray[Byte]) -> UInt {
+fn scalar_fa_adler32(a : FixedArray[Byte]) -> UInt32 {
   let mut s1 = 1U
   let mut s2 = 0U
   for i in 0..<a.length() {

@@ -10,7 +10,7 @@
 ///|
 /// Allocate a `SimdBuffer` and fill it from `src`. Equivalent to
 /// `SimdBuffer::make(src.length()) |> buf.copy_from_array(src)`.
-pub fn SimdBuffer::from_array(src : FixedArray[Int]) -> SimdBuffer {
+pub fn SimdBuffer::from_array(src : FixedArray[Int32]) -> SimdBuffer {
   let n = src.length()
   let buf = SimdBuffer::make(n)
   buf.copy_from_array(src)
@@ -21,7 +21,7 @@ pub fn SimdBuffer::from_array(src : FixedArray[Int]) -> SimdBuffer {
 /// Copy `src` into `self`. Lengths must match.
 pub fn SimdBuffer::copy_from_array(
   self : SimdBuffer,
-  src : FixedArray[Int],
+  src : FixedArray[Int32],
 ) -> Unit {
   let n = src.length()
   if n != self.len {
@@ -34,7 +34,7 @@ pub fn SimdBuffer::copy_from_array(
 
 ///|
 /// Allocate a fresh `FixedArray[Int]` and fill it with the buffer's contents.
-pub fn SimdBuffer::to_array(self : SimdBuffer) -> FixedArray[Int] {
+pub fn SimdBuffer::to_array(self : SimdBuffer) -> FixedArray[Int32] {
   let out = FixedArray::make(self.len, 0)
   self.copy_to_array(out)
   out
@@ -44,7 +44,7 @@ pub fn SimdBuffer::to_array(self : SimdBuffer) -> FixedArray[Int] {
 /// Copy the buffer's contents into `dst`. Lengths must match.
 pub fn SimdBuffer::copy_to_array(
   self : SimdBuffer,
-  dst : FixedArray[Int],
+  dst : FixedArray[Int32],
 ) -> Unit {
   if dst.length() != self.len {
     abort("SimdBuffer.copy_to_array: length mismatch")

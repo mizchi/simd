@@ -3,7 +3,7 @@
 
 ///|
 /// Sort the 4 elements arr[off..off+3] in place via a 5-comparator network.
-pub fn scalar_sort4_int(arr : FixedArray[Int], off : Int) -> Unit {
+pub fn scalar_sort4_int(arr : FixedArray[Int32], off : Int32) -> Unit {
   if off + 4 > arr.length() {
     return
   }
@@ -45,14 +45,14 @@ pub fn scalar_sort4_int(arr : FixedArray[Int], off : Int) -> Unit {
 ///|
 /// 2-way merge of two sorted slices into `out` at `out_off`.
 pub fn scalar_merge2_int(
-  a : FixedArray[Int],
-  a_off : Int,
-  a_len : Int,
-  b : FixedArray[Int],
-  b_off : Int,
-  b_len : Int,
-  out : FixedArray[Int],
-  out_off : Int,
+  a : FixedArray[Int32],
+  a_off : Int32,
+  a_len : Int32,
+  b : FixedArray[Int32],
+  b_off : Int32,
+  b_len : Int32,
+  out : FixedArray[Int32],
+  out_off : Int32,
 ) -> Unit {
   let mut i = 0
   let mut j = 0
@@ -81,7 +81,7 @@ pub fn scalar_merge2_int(
 
 ///|
 /// Reference: 4+4 sorted → 8 sorted in place via scalar merge.
-pub fn scalar_bitonic_merge8_int(arr : FixedArray[Int], off : Int) -> Unit {
+pub fn scalar_bitonic_merge8_int(arr : FixedArray[Int32], off : Int32) -> Unit {
   if off + 8 > arr.length() || off < 0 {
     return
   }
@@ -94,7 +94,7 @@ pub fn scalar_bitonic_merge8_int(arr : FixedArray[Int], off : Int) -> Unit {
 
 ///|
 /// Reference: 16+16 sorted → 32 sorted in place via scalar merge.
-pub fn scalar_bitonic_merge32_int(arr : FixedArray[Int], off : Int) -> Unit {
+pub fn scalar_bitonic_merge32_int(arr : FixedArray[Int32], off : Int32) -> Unit {
   if off + 32 > arr.length() || off < 0 {
     return
   }
@@ -107,7 +107,7 @@ pub fn scalar_bitonic_merge32_int(arr : FixedArray[Int], off : Int) -> Unit {
 
 ///|
 /// Reference: 32+32 sorted → 64 sorted in place via scalar merge.
-pub fn scalar_bitonic_merge64_int(arr : FixedArray[Int], off : Int) -> Unit {
+pub fn scalar_bitonic_merge64_int(arr : FixedArray[Int32], off : Int32) -> Unit {
   if off + 64 > arr.length() || off < 0 {
     return
   }
@@ -120,7 +120,7 @@ pub fn scalar_bitonic_merge64_int(arr : FixedArray[Int], off : Int) -> Unit {
 
 ///|
 /// Reference: 8+8 sorted → 16 sorted in place via scalar merge.
-pub fn scalar_bitonic_merge16_int(arr : FixedArray[Int], off : Int) -> Unit {
+pub fn scalar_bitonic_merge16_int(arr : FixedArray[Int32], off : Int32) -> Unit {
   if off + 16 > arr.length() || off < 0 {
     return
   }
@@ -134,7 +134,7 @@ pub fn scalar_bitonic_merge16_int(arr : FixedArray[Int], off : Int) -> Unit {
 ///|
 /// Sort 16 elements via 4 sub-sorts of 4 plus a 4+4 → 8 + 4+4 → 8 + 8+8 → 16
 /// scalar merge chain. Reference implementation for `simd_sort16_int`.
-pub fn scalar_sort16_int(arr : FixedArray[Int], off : Int) -> Unit {
+pub fn scalar_sort16_int(arr : FixedArray[Int32], off : Int32) -> Unit {
   if off + 16 > arr.length() || off < 0 {
     return
   }
@@ -149,6 +149,6 @@ pub fn scalar_sort16_int(arr : FixedArray[Int], off : Int) -> Unit {
 }
 
 ///|
-pub fn scalar_sort_int(arr : FixedArray[Int]) -> Unit {
+pub fn scalar_sort_int(arr : FixedArray[Int32]) -> Unit {
   arr.sort()
 }

@@ -17,15 +17,15 @@
 ///     `SimdBuffer*` referencing it. Caller must enforce the invariant.
 ///     No tagging at runtime.
 pub struct SimdBufferRing {
-  base : Int // first byte of the Ring's memory region
-  capacity : Int // total usable bytes
-  mut next : Int // next-free offset from `base`, 16-byte aligned at issue
+  base : Int32 // first byte of the Ring's memory region
+  capacity : Int32 // total usable bytes
+  mut next : Int32 // next-free offset from `base`, 16-byte aligned at issue
 }
 
 ///|
 /// Allocate a Ring with at least `bytes` of capacity. Rounded up to whole
 /// wasm pages (64 KiB each).
-pub fn SimdBufferRing::make(bytes : Int) -> SimdBufferRing {
+pub fn SimdBufferRing::make(bytes : Int32) -> SimdBufferRing {
   if bytes <= 0 {
     abort("SimdBufferRing.make: bytes must be positive")
   }
@@ -34,16 +34,16 @@ pub fn SimdBufferRing::make(bytes : Int) -> SimdBufferRing {
   let pages = (bytes + 65535) / 65536
   let capacity = pages * 65536
   let base = buf_alloc(capacity)
-  { base, capacity, next: 0 }
+  { base, capacity, next: 0, }
 }
 
 ///|
-pub fn SimdBufferRing::capacity(self : SimdBufferRing) -> Int {
+pub fn SimdBufferRing::capacity(self : SimdBufferRing) -> Int32 {
   self.capacity
 }
 
 ///|
-pub fn SimdBufferRing::used(self : SimdBufferRing) -> Int {
+pub fn SimdBufferRing::used(self : SimdBufferRing) -> Int32 {
   self.next
 }
 
@@ -58,7 +58,7 @@ pub fn SimdBufferRing::reset(self : SimdBufferRing) -> Unit {
 /// Raw bump: reserve `bytes` from the Ring and return its absolute address.
 /// Aligns each issue to 16 bytes so v128.load/v128.store on the returned
 /// address stays aligned. Aborts on out-of-capacity.
-pub fn SimdBufferRing::alloc(self : SimdBufferRing, bytes : Int) -> Int {
+pub fn SimdBufferRing::alloc(self : SimdBufferRing, bytes : Int32) -> Int32 {
   if bytes <= 0 {
     return self.base + self.next // zero-byte alloc is harmless; same addr
   }
@@ -74,34 +74,37 @@ pub fn SimdBufferRing::alloc(self : SimdBufferRing, bytes : Int) -> Int {
 ///|
 /// Carve a `SimdBuffer` (i32) of length `n` out of the Ring. Includes a
 /// 16-byte trailing slack region for safe `v128.load`.
-pub fn SimdBufferRing::alloc_i32(self : SimdBufferRing, n : Int) -> SimdBuffer {
+pub fn SimdBufferRing::alloc_i32(
+  self : SimdBufferRing,
+  n : Int32,
+) -> SimdBuffer {
   let addr = self.alloc(n * 4 + 16)
-  { addr, len: n }
+  { addr, len: n, }
 }
 
 ///|
 pub fn SimdBufferRing::alloc_f32(
   self : SimdBufferRing,
-  n : Int,
+  n : Int32,
 ) -> SimdBufferF32 {
   let addr = self.alloc(n * 4 + 16)
-  { addr, len: n }
+  { addr, len: n, }
 }
 
 ///|
 pub fn SimdBufferRing::alloc_f64(
   self : SimdBufferRing,
-  n : Int,
+  n : Int32,
 ) -> SimdBufferF64 {
   let addr = self.alloc(n * 8 + 16)
-  { addr, len: n }
+  { addr, len: n, }
 }
 
 ///|
 pub fn SimdBufferRing::alloc_bytes(
   self : SimdBufferRing,
-  n : Int,
+  n : Int32,
 ) -> SimdBufferBytes {
   let addr = self.alloc(n + 16)
-  { addr, len: n }
+  { addr, len: n, }
 }

@@ -14,10 +14,11 @@
 
 ///|
 /// Error returned by the experimental UTF-8 parser.
+#derive(Eq, @debug.Debug)
 pub(all) suberror ParseError {
   InvalidSyntax
   DepthLimitExceeded
-} derive(Eq, @debug.Debug)
+}
 
 ///|
 pub impl Show for ParseError with fn output(self, logger) {
@@ -66,7 +67,7 @@ let int_pow10_table : ReadOnlyArray[UInt64] = [
 ]
 
 ///|
-fn json_pow10_fast_path(exponent : Int) -> Double {
+fn json_pow10_fast_path(exponent : Int32) -> Double {
   pow10_table[exponent & 31]
 }
 
@@ -95,8 +96,8 @@ fn checked_mul(a : UInt64, b : UInt64) -> UInt64? {
 ///|
 priv struct SimdJsonParseContext {
   input : Bytes
-  positions : Array[Int]
-  mut index : Int
+  positions : Array[Int32]
+  mut index : Int32
 }
 
 ///|
@@ -119,7 +120,7 @@ priv struct SimdJsonLexedNumber {
 ///|
 fn SimdJsonParseContext::next_position(
   ctx : SimdJsonParseContext,
-) -> Int raise ParseError {
+) -> Int32 raise ParseError {
   guard ctx.index < ctx.positions.length() else { raise InvalidSyntax }
   let position = ctx.positions.unsafe_get(ctx.index)
   ctx.index += 1
@@ -151,8 +152,8 @@ fn is_simd_json_whitespace(byte : Byte) -> Bool {
 ///|
 fn SimdJsonParseContext::atom_end(
   ctx : SimdJsonParseContext,
-  start : Int,
-) -> Int {
+  start : Int32,
+) -> Int32 {
   let token_boundary = if ctx.index < ctx.positions.length() {
     ctx.positions.unsafe_get(ctx.index)
   } else {
@@ -171,8 +172,8 @@ fn SimdJsonParseContext::atom_end(
 ///|
 fn simd_json_bytes_equal(
   input : Bytes,
-  start : Int,
-  end : Int,
+  start : Int32,
+  end : Int32,
   expected : BytesView,
 ) -> Bool {
   guard end - start == expected.length() else { return false }
@@ -190,8 +191,8 @@ fn simd_json_bytes_equal(
 // to core/json so escaped-string semantics stay identical.
 fn decode_surrogate_json_string_with_core(
   input : Bytes,
-  start : Int,
-  end : Int,
+  start : Int32,
+  end : Int32,
 ) -> String raise ParseError {
   guard start > 0 && end < input.length() else { raise InvalidSyntax }
   let quoted = @utf8.decode(input[start - 1:end + 1]) catch {
@@ -207,8 +208,8 @@ fn decode_surrogate_json_string_with_core(
 ///|
 fn decode_simd_json_string(
   input : Bytes,
-  start : Int,
-  end : Int,
+  start : Int32,
+  end : Int32,
 ) -> String raise ParseError {
   let mut first_escape = -1
   for i in start..<end {
@@ -224,9 +225,9 @@ fn decode_simd_json_string(
   if first_escape < 0 {
     return @utf8.decode(input[start:end]) catch { _ => raise InvalidSyntax }
   }
-  let buf = @buffer.Buffer(size_hint=end - start)
+  let buf = @buffer.Buffer(capacity=end - start)
   if start < first_escape {
-    buf.write_bytes(input[start:first_escape])
+    buf.write_bytesview(input[start:first_escape])
   }
   let mut segment_start = first_escape
   let mut i = first_escape
@@ -240,7 +241,7 @@ fn decode_simd_json_string(
       continue
     }
     if segment_start < i {
-      buf.write_bytes(input[segment_start:i])
+      buf.write_bytesview(input[segment_start:i])
     }
     i += 1
     guard i < end else { raise InvalidSyntax }
@@ -258,9 +259,9 @@ fn decode_simd_json_string(
         let mut code = 0
         for j in (i + 1)..<=(i + 4) {
           let digit = match input.unsafe_get(j) {
-            b'0'..=b'9' as byte => byte.to_int() - b'0'.to_int()
-            b'a'..=b'f' as byte => byte.to_int() - b'a'.to_int() + 10
-            b'A'..=b'F' as byte => byte.to_int() - b'A'.to_int() + 10
+            b'0'..<=b'9' as byte => byte.to_int() - b'0'.to_int()
+            b'a'..<=b'f' as byte => byte.to_int() - b'a'.to_int() + 10
+            b'A'..<=b'F' as byte => byte.to_int() - b'A'.to_int() + 10
             _ => raise InvalidSyntax
           }
           code = (code << 4) | digit
@@ -277,7 +278,7 @@ fn decode_simd_json_string(
     segment_start = i
   }
   if segment_start < end {
-    buf.write_bytes(input[segment_start:end])
+    buf.write_bytesview(input[segment_start:end])
   }
   @utf8.decode(buf.to_bytes()) catch {
     _ => raise InvalidSyntax
@@ -325,8 +326,8 @@ fn SimdJsonNumberScan::try_fast_double(self : SimdJsonNumberScan) -> Double {
 ///|
 fn scan_simd_json_number(
   input : Bytes,
-  start : Int,
-  end : Int,
+  start : Int32,
+  end : Int32,
 ) -> SimdJsonNumberScan raise ParseError {
   let mut i = start
   let negative = input.unsafe_get(i) == b'-'
@@ -350,8 +351,7 @@ fn scan_simd_json_number(
       seen_nonzero = true
       significant_digits += 1
       if significant_digits <= 19 {
-        mantissa = mantissa * 10UL +
-          UInt64::extend_uint(digit.reinterpret_as_uint())
+        mantissa = mantissa * 10UL + digit.reinterpret_as_uint().to_uint64()
       }
       i += 1
     }
@@ -371,8 +371,7 @@ fn scan_simd_json_number(
         seen_nonzero = true
         significant_digits += 1
         if significant_digits <= 19 {
-          mantissa = mantissa * 10UL +
-            UInt64::extend_uint(digit.reinterpret_as_uint())
+          mantissa = mantissa * 10UL + digit.reinterpret_as_uint().to_uint64()
         }
       }
       i += 1
@@ -419,8 +418,8 @@ fn scan_simd_json_number(
 ///|
 fn parse_simd_json_number(
   input : Bytes,
-  start : Int,
-  end : Int,
+  start : Int32,
+  end : Int32,
 ) -> SimdJsonLexedNumber raise ParseError {
   let scan = scan_simd_json_number(input, start, end)
   if scan.is_integer {
@@ -428,26 +427,18 @@ fn parse_simd_json_number(
       scan.exponent == 0L &&
       scan.mantissa <= SAFE_INTEGER_LIMIT.reinterpret_as_uint64() {
       let value = scan.mantissa.to_double()
-      return { value: if scan.negative { -value } else { value }, repr: None }
+      return { value: if scan.negative { -value } else { value }, repr: None, }
     }
-    let repr = @utf8.decode(input[start:end]) catch { _ => raise InvalidSyntax }
-    return {
-      value: if scan.negative {
-        @double.neg_infinity
-      } else {
-        @double.infinity
-      },
-      repr: Some(repr),
+  } else {
+    let fast = scan.try_fast_double()
+    if !fast.is_nan() {
+      return { value: fast, repr: None, }
     }
-  }
-  let fast = scan.try_fast_double()
-  if !fast.is_nan() {
-    return { value: fast, repr: None }
   }
   let repr = @utf8.decode(input[start:end]) catch { _ => raise InvalidSyntax }
   let parsed = @core_json.parse(repr) catch { _ => raise InvalidSyntax }
   match parsed {
-    Number(value, repr~) => { value, repr }
+    Number(value, repr~) => { value, repr, }
     _ => raise InvalidSyntax
   }
 }
@@ -455,7 +446,7 @@ fn parse_simd_json_number(
 ///|
 fn SimdJsonParseContext::parse_string_after_open(
   ctx : SimdJsonParseContext,
-  open : Int,
+  open : Int32,
 ) -> String raise ParseError {
   let close = ctx.next_position()
   guard ctx.input.unsafe_get(close) == b'"' else { raise InvalidSyntax }
@@ -465,7 +456,7 @@ fn SimdJsonParseContext::parse_string_after_open(
 ///|
 fn SimdJsonParseContext::parse_value(
   ctx : SimdJsonParseContext,
-  remaining_depth : Int,
+  remaining_depth : Int32,
 ) -> Json raise ParseError {
   let position = ctx.next_position()
   let byte = ctx.input.unsafe_get(position)
@@ -494,9 +485,9 @@ fn SimdJsonParseContext::parse_value(
       }
       Json::boolean(false)
     }
-    b'-' | b'0'..=b'9' => {
+    b'-' | b'0'..<=b'9' => {
       let end = ctx.atom_end(position)
-      let { value, repr } = parse_simd_json_number(ctx.input, position, end)
+      let { value, repr, } = parse_simd_json_number(ctx.input, position, end)
       Json::number(value, repr?)
     }
     _ => raise InvalidSyntax
@@ -506,7 +497,7 @@ fn SimdJsonParseContext::parse_value(
 ///|
 fn SimdJsonParseContext::parse_array(
   ctx : SimdJsonParseContext,
-  remaining_depth : Int,
+  remaining_depth : Int32,
 ) -> Json raise ParseError {
   guard remaining_depth > 0 else { raise DepthLimitExceeded }
   let values = []
@@ -528,7 +519,7 @@ fn SimdJsonParseContext::parse_array(
 ///|
 fn SimdJsonParseContext::parse_object(
   ctx : SimdJsonParseContext,
-  remaining_depth : Int,
+  remaining_depth : Int32,
 ) -> Json raise ParseError {
   guard remaining_depth > 0 else { raise DepthLimitExceeded }
   let object : Map[String, Json] = Map([])
@@ -556,10 +547,10 @@ fn SimdJsonParseContext::parse_object(
 // tape without rescanning whitespace, atom bodies, or string boundaries.
 fn parse_with_positions(
   input : Bytes,
-  positions : Array[Int],
-  max_nesting_depth : Int,
+  positions : Array[Int32],
+  max_nesting_depth : Int32,
 ) -> Json raise ParseError {
-  let ctx : SimdJsonParseContext = { input, positions, index: 0 }
+  let ctx : SimdJsonParseContext = { input, positions, index: 0, }
   let value = ctx.parse_value(max_nesting_depth)
   guard ctx.index == positions.length() else { raise InvalidSyntax }
   value
@@ -573,7 +564,7 @@ fn parse_with_positions(
 /// scalar indexer until direct v128 byte loads are available there.
 pub fn parse(
   input : Bytes,
-  max_nesting_depth? : Int = 1024,
+  max_nesting_depth~ : Int32 = 1024,
 ) -> Json raise ParseError {
   parse_with_positions(
     input,
@@ -641,7 +632,7 @@ fn json_string_should_use_core(input : StringView) -> Bool {
 /// when the caller already owns UTF-8 bytes.
 pub fn parse_string(
   input : StringView,
-  max_nesting_depth? : Int = 1024,
+  max_nesting_depth~ : Int32 = 1024,
 ) -> Json raise ParseError {
   if max_nesting_depth == 1024 && json_string_should_use_core(input) {
     return @core_json.parse(input) catch {

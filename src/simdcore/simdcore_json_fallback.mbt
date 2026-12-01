@@ -5,7 +5,7 @@
 ///|
 /// Classify structural bytes (`{ } [ ] , :`) into a bitmap. `out` is zeroed
 /// first. Scalar.
-pub fn json_classify_structural(input : Bytes, out : FixedArray[Int]) -> Unit {
+pub fn json_classify_structural(input : Bytes, out : FixedArray[Int32]) -> Unit {
   let n = input.length()
   let words = (n + 31) / 32
   if out.length() < words {
@@ -32,10 +32,10 @@ pub fn json_classify_structural(input : Bytes, out : FixedArray[Int]) -> Unit {
 /// Scalar.
 pub fn json_structural_indices_into(
   input : Bytes,
-  structural : FixedArray[Int],
-  quote : FixedArray[Int],
-  indices : FixedArray[Int],
-) -> Int {
+  structural : FixedArray[Int32],
+  quote : FixedArray[Int32],
+  indices : FixedArray[Int32],
+) -> Int32 {
   let n = input.length()
   if n == 0 {
     return 0

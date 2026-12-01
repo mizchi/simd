@@ -16,10 +16,10 @@ fn bytes_of_ascii(s : String) -> @simd_buffer.SimdBufferBytes {
 
 ///|
 /// Reference: bitmask of structural-char positions in `s`.
-fn expected_struct_bits(s : String) -> FixedArray[Int] {
+fn expected_struct_bits(s : String) -> FixedArray[Int32] {
   let n = s.length()
   let words = (n + 31) / 32
-  let out : FixedArray[Int] = FixedArray::make(words, 0)
+  let out : FixedArray[Int32] = FixedArray::make(words, 0)
   for i in 0..<n {
     let c = s.unsafe_get(i).to_int()
     if c == 0x7B ||
@@ -37,10 +37,10 @@ fn expected_struct_bits(s : String) -> FixedArray[Int] {
 ///|
 /// Reference: bitmask of byte positions where `s[i] == needle` (raw, no
 /// escape processing).
-fn expected_byte_bits(s : String, needle : Int) -> FixedArray[Int] {
+fn expected_byte_bits(s : String, needle : Int32) -> FixedArray[Int32] {
   let n = s.length()
   let words = (n + 31) / 32
-  let out : FixedArray[Int] = FixedArray::make(words, 0)
+  let out : FixedArray[Int32] = FixedArray::make(words, 0)
   for i in 0..<n {
     if s.unsafe_get(i).to_int() == needle {
       out[i >> 5] = out[i >> 5] | (1 << (i & 31))
@@ -51,10 +51,10 @@ fn expected_byte_bits(s : String, needle : Int) -> FixedArray[Int] {
 
 ///|
 /// Reference: bitmask of JSON-numeric-token character positions.
-fn expected_numeric_bits(s : String) -> FixedArray[Int] {
+fn expected_numeric_bits(s : String) -> FixedArray[Int32] {
   let n = s.length()
   let words = (n + 31) / 32
-  let out : FixedArray[Int] = FixedArray::make(words, 0)
+  let out : FixedArray[Int32] = FixedArray::make(words, 0)
   for i in 0..<n {
     let c = s.unsafe_get(i).to_int()
     let is_digit = c >= 0x30 && c <= 0x39
@@ -67,10 +67,10 @@ fn expected_numeric_bits(s : String) -> FixedArray[Int] {
 
 ///|
 /// Reference in-string mask.
-fn expected_quote_bits(s : String) -> FixedArray[Int] {
+fn expected_quote_bits(s : String) -> FixedArray[Int32] {
   let n = s.length()
   let words = (n + 31) / 32
-  let out : FixedArray[Int] = FixedArray::make(words, 0)
+  let out : FixedArray[Int32] = FixedArray::make(words, 0)
   let mut in_string = false
   let mut escape_pending = false
   for i in 0..<n {
@@ -96,11 +96,11 @@ fn expected_quote_bits(s : String) -> FixedArray[Int] {
 
 ///|
 /// Reference: byte offsets of real structural chars (outside strings).
-fn expected_structural_indices(s : String) -> FixedArray[Int] {
+fn expected_structural_indices(s : String) -> FixedArray[Int32] {
   let n = s.length()
   let struct_bits = expected_struct_bits(s)
   let quote_bits = expected_quote_bits(s)
-  let out : FixedArray[Int] = FixedArray::make(n, 0)
+  let out : FixedArray[Int32] = FixedArray::make(n, 0)
   let mut count = 0
   for i in 0..<n {
     let w = i >> 5
@@ -123,7 +123,7 @@ test "classify_structural — short JSON, scalar tail only" {
   let buf = bytes_of_ascii(s)
   let out = @simd_buffer.SimdBuffer::make((s.length() + 31) / 32)
   out.clear()
-  classify_structural(buf, out)
+  @simdjson.classify_structural(buf, out)
   let want = expected_struct_bits(s)
   for w in 0..<want.length() {
     if out.get(w) != want[w] {
@@ -145,7 +145,7 @@ test "classify_structural — 16-byte aligned, SIMD path only" {
   let buf = bytes_of_ascii(s)
   let out = @simd_buffer.SimdBuffer::make((s.length() + 31) / 32)
   out.clear()
-  classify_structural(buf, out)
+  @simdjson.classify_structural(buf, out)
   let want = expected_struct_bits(s)
   for w in 0..<want.length() {
     if out.get(w) != want[w] {
@@ -157,7 +157,7 @@ test "classify_structural — 16-byte aligned, SIMD path only" {
 ///|
 test "classify_structural — large JSON, SIMD + tail" {
   let raw = "{\"k\":[1,2,3,4,5,6,7,8],\"n\":{\"deep\":\"v\"}},"
-  let buf_w = StringBuilder::new()
+  let buf_w = StringBuilder()
   for _ in 0..<6 {
     buf_w.write_string(raw)
   }
@@ -166,7 +166,7 @@ test "classify_structural — large JSON, SIMD + tail" {
   let buf = bytes_of_ascii(s)
   let out = @simd_buffer.SimdBuffer::make((s.length() + 31) / 32)
   out.clear()
-  classify_structural(buf, out)
+  @simdjson.classify_structural(buf, out)
   let want = expected_struct_bits(s)
   for w in 0..<want.length() {
     if out.get(w) != want[w] {
@@ -188,7 +188,7 @@ test "classify_quote_raw — escaped quotes still appear (raw)" {
   let buf = bytes_of_ascii(s)
   let out = @simd_buffer.SimdBuffer::make((s.length() + 31) / 32)
   out.clear()
-  classify_quote_raw(buf, out)
+  @simdjson.classify_quote_raw(buf, out)
   let want = expected_byte_bits(s, 0x22)
   for w in 0..<want.length() {
     if out.get(w) != want[w] {
@@ -203,7 +203,7 @@ test "classify_backslash — locates escape bytes" {
   let buf = bytes_of_ascii(s)
   let out = @simd_buffer.SimdBuffer::make((s.length() + 31) / 32)
   out.clear()
-  classify_backslash(buf, out)
+  @simdjson.classify_backslash(buf, out)
   let want = expected_byte_bits(s, 0x5C)
   for w in 0..<want.length() {
     if out.get(w) != want[w] {
@@ -216,7 +216,7 @@ test "classify_backslash — locates escape bytes" {
 test "classify_structural — empty buffer is a no-op" {
   let buf = @simd_buffer.SimdBufferBytes::make(0)
   let out = @simd_buffer.SimdBuffer::make(0)
-  classify_structural(buf, out)
+  @simdjson.classify_structural(buf, out)
 }
 
 ///|
@@ -225,7 +225,7 @@ test "classify_numeric — short input, scalar tail only" {
   let buf = bytes_of_ascii(s)
   let out = @simd_buffer.SimdBuffer::make((s.length() + 31) / 32)
   out.clear()
-  classify_numeric(buf, out)
+  @simdjson.classify_numeric(buf, out)
   let want = expected_numeric_bits(s)
   for w in 0..<want.length() {
     if out.get(w) != want[w] {
@@ -244,7 +244,7 @@ test "classify_numeric — short input, scalar tail only" {
 ///|
 test "classify_numeric — mixed JSON, SIMD + tail" {
   let raw = "{\"a\":123,\"b\":-4.56e+7,\"c\":[0,1,2,3,4,5,6,7,8,9],\"x\":1.0E-3}"
-  let buf_w = StringBuilder::new()
+  let buf_w = StringBuilder()
   for _ in 0..<5 {
     buf_w.write_string(raw)
   }
@@ -253,7 +253,7 @@ test "classify_numeric — mixed JSON, SIMD + tail" {
   let buf = bytes_of_ascii(s)
   let out = @simd_buffer.SimdBuffer::make((s.length() + 31) / 32)
   out.clear()
-  classify_numeric(buf, out)
+  @simdjson.classify_numeric(buf, out)
   let want = expected_numeric_bits(s)
   for w in 0..<want.length() {
     if out.get(w) != want[w] {
@@ -275,7 +275,7 @@ test "classify_numeric — does not flag letters other than e/E" {
   let buf = bytes_of_ascii(s)
   let out = @simd_buffer.SimdBuffer::make((s.length() + 31) / 32)
   out.clear()
-  classify_numeric(buf, out)
+  @simdjson.classify_numeric(buf, out)
   let want = expected_numeric_bits(s)
   if out.get(0) != want[0] {
     abort(
@@ -292,7 +292,7 @@ test "compute_quote_mask — simple string" {
   let s = "{\"hello\":42}"
   let buf = bytes_of_ascii(s)
   let out = @simd_buffer.SimdBuffer::make((s.length() + 31) / 32)
-  compute_quote_mask(buf, out)
+  @simdjson.compute_quote_mask(buf, out)
   let want = expected_quote_bits(s)
   for w in 0..<want.length() {
     if out.get(w) != want[w] {
@@ -313,7 +313,7 @@ test "compute_quote_mask — escaped quote stays inside string" {
   let s = "{\"a\\\"b\":1}"
   let buf = bytes_of_ascii(s)
   let out = @simd_buffer.SimdBuffer::make((s.length() + 31) / 32)
-  compute_quote_mask(buf, out)
+  @simdjson.compute_quote_mask(buf, out)
   let want = expected_quote_bits(s)
   for w in 0..<want.length() {
     if out.get(w) != want[w] {
@@ -327,7 +327,7 @@ test "compute_quote_mask — backslash before backslash before quote" {
   let s = "{\"a\\\\\":1}"
   let buf = bytes_of_ascii(s)
   let out = @simd_buffer.SimdBuffer::make((s.length() + 31) / 32)
-  compute_quote_mask(buf, out)
+  @simdjson.compute_quote_mask(buf, out)
   let want = expected_quote_bits(s)
   for w in 0..<want.length() {
     if out.get(w) != want[w] {
@@ -341,7 +341,7 @@ test "compute_quote_mask — large mixed JSON with multiple strings" {
   let s = "{\"name\":\"Alice\",\"path\":\"C:\\\\Users\\\\a\",\"q\":\"with \\\"quotes\\\" inside\",\"x\":[1,2,3]}"
   let buf = bytes_of_ascii(s)
   let out = @simd_buffer.SimdBuffer::make((s.length() + 31) / 32)
-  compute_quote_mask(buf, out)
+  @simdjson.compute_quote_mask(buf, out)
   let want = expected_quote_bits(s)
   for w in 0..<want.length() {
     if out.get(w) != want[w] {
@@ -360,14 +360,14 @@ test "compute_quote_mask — large mixed JSON with multiple strings" {
 ///|
 test "compute_quote_mask — input crossing many 32-byte words" {
   let raw = "{\"k\":\"a\\\"b\",\"l\":\"plain\",\"m\":\"\",\"n\":\"long string with \\\\ inside\"}"
-  let buf_w = StringBuilder::new()
+  let buf_w = StringBuilder()
   for _ in 0..<7 {
     buf_w.write_string(raw)
   }
   let s = buf_w.to_string()
   let buf = bytes_of_ascii(s)
   let out = @simd_buffer.SimdBuffer::make((s.length() + 31) / 32)
-  compute_quote_mask(buf, out)
+  @simdjson.compute_quote_mask(buf, out)
   let want = expected_quote_bits(s)
   for w in 0..<want.length() {
     if out.get(w) != want[w] {
@@ -388,7 +388,7 @@ test "find_structural_indices — small JSON" {
   let s = "{\"a\":1,\"b\":[2,3]}"
   let buf = bytes_of_ascii(s)
   let indices = @simd_buffer.SimdBuffer::make(s.length())
-  let count = find_structural_indices(buf, indices)
+  let count = @simdjson.find_structural_indices(buf, indices)
   let want = expected_structural_indices(s)
   if count != want.length() {
     abort(
@@ -417,7 +417,7 @@ test "find_structural_indices — structural chars inside strings are ignored" {
   let s = "{\"key with [bracket]\":\"value, comma\"}"
   let buf = bytes_of_ascii(s)
   let indices = @simd_buffer.SimdBuffer::make(s.length())
-  let count = find_structural_indices(buf, indices)
+  let count = @simdjson.find_structural_indices(buf, indices)
   let want = expected_structural_indices(s)
   if count != want.length() {
     abort(
@@ -439,7 +439,7 @@ test "find_structural_indices — escaped quote does not terminate string" {
   let s = "{\"a\\\":b\":1,\"c\":2}"
   let buf = bytes_of_ascii(s)
   let indices = @simd_buffer.SimdBuffer::make(s.length())
-  let count = find_structural_indices(buf, indices)
+  let count = @simdjson.find_structural_indices(buf, indices)
   let want = expected_structural_indices(s)
   if count != want.length() {
     abort(
@@ -459,7 +459,7 @@ test "find_structural_indices — escaped quote does not terminate string" {
 ///|
 test "find_structural_indices — large input crossing many words" {
   let inner = "{\"a\":1,\"b\":\"some string, with : and [ and ]\",\"c\":[1,2,3]}"
-  let buf_w = StringBuilder::new()
+  let buf_w = StringBuilder()
   buf_w.write_string("[")
   for k in 0..<10 {
     if k > 0 {
@@ -471,7 +471,7 @@ test "find_structural_indices — large input crossing many words" {
   let s = buf_w.to_string()
   let buf = bytes_of_ascii(s)
   let indices = @simd_buffer.SimdBuffer::make(s.length())
-  let count = find_structural_indices(buf, indices)
+  let count = @simdjson.find_structural_indices(buf, indices)
   let want = expected_structural_indices(s)
   if count != want.length() {
     abort(

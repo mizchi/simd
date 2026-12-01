@@ -5,12 +5,12 @@
 
 ///|
 pub struct SimdBuffer {
-  data : FixedArray[Int]
+  data : FixedArray[Int32]
 }
 
 ///|
-pub fn SimdBuffer::make(len : Int) -> SimdBuffer {
-  { data: FixedArray::make(len, 0) }
+pub fn SimdBuffer::make(len : Int32) -> SimdBuffer {
+  { data: FixedArray::make(len, 0), }
 }
 
 ///|
@@ -22,7 +22,7 @@ pub fn SimdBuffer::clear(self : SimdBuffer) -> Unit {
 }
 
 ///|
-pub fn SimdBuffer::length(self : SimdBuffer) -> Int {
+pub fn SimdBuffer::length(self : SimdBuffer) -> Int32 {
   self.data.length()
 }
 
@@ -31,27 +31,27 @@ pub fn SimdBuffer::length(self : SimdBuffer) -> Int {
 /// way to read / write the underlying storage without exposing struct
 /// internals. Returns the same FixedArray held by `self`, so writes
 /// through the returned handle are visible via `get` / `set`.
-pub fn SimdBuffer::backing(self : SimdBuffer) -> FixedArray[Int] {
+pub fn SimdBuffer::backing(self : SimdBuffer) -> FixedArray[Int32] {
   self.data
 }
 
 ///|
-pub fn SimdBuffer::get(self : SimdBuffer, i : Int) -> Int {
+pub fn SimdBuffer::get(self : SimdBuffer, i : Int32) -> Int32 {
   self.data[i]
 }
 
 ///|
-pub fn SimdBuffer::set(self : SimdBuffer, i : Int, v : Int) -> Unit {
+pub fn SimdBuffer::set(self : SimdBuffer, i : Int32, v : Int32) -> Unit {
   self.data[i] = v
 }
 
 ///|
-pub fn SimdBuffer::sum(self : SimdBuffer) -> Int {
+pub fn SimdBuffer::sum(self : SimdBuffer) -> Int32 {
   @internal.scalar_sum(self.data)
 }
 
 ///|
-pub fn SimdBuffer::dot(a : SimdBuffer, b : SimdBuffer) -> Int {
+pub fn SimdBuffer::dot(a : SimdBuffer, b : SimdBuffer) -> Int32 {
   @internal.scalar_dot_product(a.data, b.data)
 }
 
@@ -137,7 +137,7 @@ pub fn SimdBuffer::where_(
 
 ///|
 pub fn SimdBuffer::saxpy(
-  k : Int,
+  k : Int32,
   a : SimdBuffer,
   b : SimdBuffer,
   out : SimdBuffer,
@@ -146,32 +146,32 @@ pub fn SimdBuffer::saxpy(
 }
 
 ///|
-pub fn SimdBuffer::min(self : SimdBuffer) -> Int {
+pub fn SimdBuffer::min(self : SimdBuffer) -> Int32 {
   @internal.scalar_min(self.data)
 }
 
 ///|
-pub fn SimdBuffer::max(self : SimdBuffer) -> Int {
+pub fn SimdBuffer::max(self : SimdBuffer) -> Int32 {
   @internal.scalar_max(self.data)
 }
 
 ///|
-pub fn SimdBuffer::argmin(self : SimdBuffer) -> Int {
+pub fn SimdBuffer::argmin(self : SimdBuffer) -> Int32 {
   @internal.scalar_argmin(self.data)
 }
 
 ///|
-pub fn SimdBuffer::argmax(self : SimdBuffer) -> Int {
+pub fn SimdBuffer::argmax(self : SimdBuffer) -> Int32 {
   @internal.scalar_argmax(self.data)
 }
 
 ///|
-pub fn SimdBuffer::prod(self : SimdBuffer) -> Int {
+pub fn SimdBuffer::prod(self : SimdBuffer) -> Int32 {
   @internal.scalar_prod(self.data)
 }
 
 ///|
-pub fn SimdBuffer::count_nonzero(self : SimdBuffer) -> Int {
+pub fn SimdBuffer::count_nonzero(self : SimdBuffer) -> Int32 {
   @internal.scalar_count_nonzero(self.data)
 }
 
@@ -225,32 +225,32 @@ pub fn SimdBuffer::scatter(
 // ---- SimdBuffer sort family ----
 
 ///|
-pub fn SimdBuffer::sort4(self : SimdBuffer, off : Int) -> Unit {
+pub fn SimdBuffer::sort4(self : SimdBuffer, off : Int32) -> Unit {
   @internal.scalar_sort4_int(self.data, off)
 }
 
 ///|
-pub fn SimdBuffer::bitonic_merge8(self : SimdBuffer, off : Int) -> Unit {
+pub fn SimdBuffer::bitonic_merge8(self : SimdBuffer, off : Int32) -> Unit {
   @internal.scalar_bitonic_merge8_int(self.data, off)
 }
 
 ///|
-pub fn SimdBuffer::bitonic_merge16(self : SimdBuffer, off : Int) -> Unit {
+pub fn SimdBuffer::bitonic_merge16(self : SimdBuffer, off : Int32) -> Unit {
   @internal.scalar_bitonic_merge16_int(self.data, off)
 }
 
 ///|
-pub fn SimdBuffer::bitonic_merge32(self : SimdBuffer, off : Int) -> Unit {
+pub fn SimdBuffer::bitonic_merge32(self : SimdBuffer, off : Int32) -> Unit {
   @internal.scalar_bitonic_merge32_int(self.data, off)
 }
 
 ///|
-pub fn SimdBuffer::bitonic_merge64(self : SimdBuffer, off : Int) -> Unit {
+pub fn SimdBuffer::bitonic_merge64(self : SimdBuffer, off : Int32) -> Unit {
   @internal.scalar_bitonic_merge64_int(self.data, off)
 }
 
 ///|
-pub fn SimdBuffer::sort16(self : SimdBuffer, off : Int) -> Unit {
+pub fn SimdBuffer::sort16(self : SimdBuffer, off : Int32) -> Unit {
   @internal.scalar_sort16_int(self.data, off)
 }
 
@@ -263,7 +263,7 @@ pub fn SimdBuffer::sort(arr : SimdBuffer, _scratch : SimdBuffer) -> Unit {
 // ---- SimdBuffer copy helpers ----
 
 ///|
-pub fn SimdBuffer::from_array(src : FixedArray[Int]) -> SimdBuffer {
+pub fn SimdBuffer::from_array(src : FixedArray[Int32]) -> SimdBuffer {
   let n = src.length()
   let data = FixedArray::make(n, 0)
   for i in 0..<n {
@@ -275,7 +275,7 @@ pub fn SimdBuffer::from_array(src : FixedArray[Int]) -> SimdBuffer {
 ///|
 pub fn SimdBuffer::copy_from_array(
   self : SimdBuffer,
-  src : FixedArray[Int],
+  src : FixedArray[Int32],
 ) -> Unit {
   let n = src.length()
   if n != self.data.length() {
@@ -287,7 +287,7 @@ pub fn SimdBuffer::copy_from_array(
 }
 
 ///|
-pub fn SimdBuffer::to_array(self : SimdBuffer) -> FixedArray[Int] {
+pub fn SimdBuffer::to_array(self : SimdBuffer) -> FixedArray[Int32] {
   let n = self.data.length()
   let out = FixedArray::make(n, 0)
   for i in 0..<n {
@@ -299,7 +299,7 @@ pub fn SimdBuffer::to_array(self : SimdBuffer) -> FixedArray[Int] {
 ///|
 pub fn SimdBuffer::copy_to_array(
   self : SimdBuffer,
-  dst : FixedArray[Int],
+  dst : FixedArray[Int32],
 ) -> Unit {
   let n = self.data.length()
   if dst.length() != n {
@@ -314,7 +314,7 @@ pub fn SimdBuffer::copy_to_array(
 pub fn SimdBuffer::array_equal(
   a : SimdBuffer,
   b : SimdBuffer,
-  len : Int,
+  len : Int32,
 ) -> Bool {
   if len <= 0 {
     return true

@@ -1,7 +1,7 @@
 ///|
 /// native sum: C FFI (SSE2/NEON). The stub is gcc/clang-compiled so the
 /// vectorised kernel beats the tcc-run MoonBit scalar (~1.7x at n=1024).
-pub fn sum_i32(arr : FixedArray[Int]) -> Int {
+pub fn sum_i32(arr : FixedArray[Int32]) -> Int32 {
   let len = arr.length()
   if len == 0 {
     return 0
@@ -11,7 +11,7 @@ pub fn sum_i32(arr : FixedArray[Int]) -> Int {
 
 ///|
 /// native dot: C FFI (SSE2/NEON), ~2.3x the tcc-run MoonBit scalar.
-pub fn dot_i32(a : FixedArray[Int], b : FixedArray[Int]) -> Int {
+pub fn dot_i32(a : FixedArray[Int32], b : FixedArray[Int32]) -> Int32 {
   let len = a.length()
   if len == 0 {
     return 0
@@ -22,9 +22,9 @@ pub fn dot_i32(a : FixedArray[Int], b : FixedArray[Int]) -> Int {
 ///|
 /// SIMD element-wise add - native target: C FFI (NEON/SSE).
 pub fn add_i32(
-  a : FixedArray[Int],
-  b : FixedArray[Int],
-  out : FixedArray[Int],
+  a : FixedArray[Int32],
+  b : FixedArray[Int32],
+  out : FixedArray[Int32],
 ) -> Unit {
   let len = a.length()
   if len == 0 {
@@ -35,7 +35,7 @@ pub fn add_i32(
 
 ///|
 /// SIMD Adler-32 - native target: optimized scalar with deferred modulo.
-pub fn adler32_bytes(data : FixedArray[Byte]) -> UInt {
+pub fn adler32_bytes(data : FixedArray[Byte]) -> UInt32 {
   let len = data.length()
   if len == 0 {
     return 1U
@@ -45,19 +45,19 @@ pub fn adler32_bytes(data : FixedArray[Byte]) -> UInt {
 
 ///|
 /// native fill: scalar auto-vec wins; no C FFI needed.
-pub fn fill_i32(arr : FixedArray[Int], value : Int) -> Unit {
+pub fn fill_i32(arr : FixedArray[Int32], value : Int32) -> Unit {
   @internal.scalar_fill(arr, value)
 }
 
 ///|
 /// native find: scalar early-exit beats branchless SIMD here.
-pub fn find_i32(arr : FixedArray[Int], needle : Int) -> Int {
+pub fn find_i32(arr : FixedArray[Int32], needle : Int32) -> Int32 {
   @internal.scalar_find(arr, needle)
 }
 
 ///|
 /// native `Bytes`-direct byte ops: scalar (auto-vectorised by the C backend).
-pub fn equal_bytes_b(a : Bytes, b : Bytes, len : Int) -> Bool {
+pub fn equal_bytes_b(a : Bytes, b : Bytes, len : Int32) -> Bool {
   if len <= 0 {
     return true
   }
@@ -65,7 +65,7 @@ pub fn equal_bytes_b(a : Bytes, b : Bytes, len : Int) -> Bool {
 }
 
 ///|
-pub fn find_byte_b(data : Bytes, needle : Byte) -> Int {
+pub fn find_byte_b(data : Bytes, needle : Byte) -> Int32 {
   let len = data.length()
   if len == 0 {
     return -1
@@ -74,7 +74,7 @@ pub fn find_byte_b(data : Bytes, needle : Byte) -> Int {
 }
 
 ///|
-pub fn count_byte_b(data : Bytes, needle : Byte) -> Int {
+pub fn count_byte_b(data : Bytes, needle : Byte) -> Int32 {
   let len = data.length()
   if len == 0 {
     return 0
@@ -93,7 +93,7 @@ pub fn is_ascii_b(data : Bytes) -> Bool {
 
 ///|
 /// native substring search: glibc `memmem`.
-pub fn find_bytes_b(haystack : Bytes, needle : Bytes) -> Int {
+pub fn find_bytes_b(haystack : Bytes, needle : Bytes) -> Int32 {
   let nl = needle.length()
   if nl == 0 {
     return 0
@@ -107,7 +107,7 @@ pub fn find_bytes_b(haystack : Bytes, needle : Bytes) -> Int {
 
 ///|
 /// native last-occurrence byte search: glibc `memrchr`.
-pub fn rfind_byte_b(data : Bytes, needle : Byte) -> Int {
+pub fn rfind_byte_b(data : Bytes, needle : Byte) -> Int32 {
   let len = data.length()
   if len == 0 {
     return -1
@@ -117,7 +117,7 @@ pub fn rfind_byte_b(data : Bytes, needle : Byte) -> Int {
 
 ///|
 /// native min/max reduce: C FFI (SSE2 cmp+blend / NEON), ~2.5x scalar.
-pub fn min_i32(arr : FixedArray[Int]) -> Int {
+pub fn min_i32(arr : FixedArray[Int32]) -> Int32 {
   let len = arr.length()
   if len == 0 {
     return 0
@@ -126,7 +126,7 @@ pub fn min_i32(arr : FixedArray[Int]) -> Int {
 }
 
 ///|
-pub fn max_i32(arr : FixedArray[Int]) -> Int {
+pub fn max_i32(arr : FixedArray[Int32]) -> Int32 {
   let len = arr.length()
   if len == 0 {
     return 0
@@ -135,7 +135,7 @@ pub fn max_i32(arr : FixedArray[Int]) -> Int {
 }
 
 ///|
-pub fn argmin_i32(arr : FixedArray[Int]) -> Int {
+pub fn argmin_i32(arr : FixedArray[Int32]) -> Int32 {
   let len = arr.length()
   if len == 0 {
     return -1
@@ -144,7 +144,7 @@ pub fn argmin_i32(arr : FixedArray[Int]) -> Int {
 }
 
 ///|
-pub fn argmax_i32(arr : FixedArray[Int]) -> Int {
+pub fn argmax_i32(arr : FixedArray[Int32]) -> Int32 {
   let len = arr.length()
   if len == 0 {
     return -1
@@ -154,10 +154,10 @@ pub fn argmax_i32(arr : FixedArray[Int]) -> Int {
 
 ///|
 pub fn saxpy_i32(
-  k : Int,
-  a : FixedArray[Int],
-  b : FixedArray[Int],
-  out : FixedArray[Int],
+  k : Int32,
+  a : FixedArray[Int32],
+  b : FixedArray[Int32],
+  out : FixedArray[Int32],
 ) -> Unit {
   let len = a.length()
   if len == 0 {
@@ -167,7 +167,7 @@ pub fn saxpy_i32(
 }
 
 ///|
-pub fn popcount_bytes(data : FixedArray[Byte]) -> Int {
+pub fn popcount_bytes(data : FixedArray[Byte]) -> Int32 {
   let len = data.length()
   if len == 0 {
     return 0
@@ -178,10 +178,10 @@ pub fn popcount_bytes(data : FixedArray[Byte]) -> Int {
 ///|
 pub fn memcpy_bytes(
   src : FixedArray[Byte],
-  si : Int,
+  si : Int32,
   dst : FixedArray[Byte],
-  di : Int,
-  len : Int,
+  di : Int32,
+  len : Int32,
 ) -> Unit {
   if len <= 0 {
     return
@@ -192,8 +192,8 @@ pub fn memcpy_bytes(
 ///|
 pub fn memset_bytes(
   dst : FixedArray[Byte],
-  off : Int,
-  len : Int,
+  off : Int32,
+  len : Int32,
   value : Byte,
 ) -> Unit {
   if len <= 0 {
@@ -206,7 +206,7 @@ pub fn memset_bytes(
 pub fn equal_bytes(
   a : FixedArray[Byte],
   b : FixedArray[Byte],
-  len : Int,
+  len : Int32,
 ) -> Bool {
   if len <= 0 {
     return true
@@ -215,7 +215,7 @@ pub fn equal_bytes(
 }
 
 ///|
-pub fn find_byte(data : FixedArray[Byte], needle : Byte) -> Int {
+pub fn find_byte(data : FixedArray[Byte], needle : Byte) -> Int32 {
   let len = data.length()
   if len == 0 {
     return -1
@@ -224,7 +224,7 @@ pub fn find_byte(data : FixedArray[Byte], needle : Byte) -> Int {
 }
 
 ///|
-pub fn count_byte(data : FixedArray[Byte], needle : Byte) -> Int {
+pub fn count_byte(data : FixedArray[Byte], needle : Byte) -> Int32 {
   let len = data.length()
   if len == 0 {
     return 0
@@ -357,9 +357,9 @@ pub fn dot_f64(a : FixedArray[Double], b : FixedArray[Double]) -> Double {
 
 ///|
 pub fn sub_i32(
-  a : FixedArray[Int],
-  b : FixedArray[Int],
-  out : FixedArray[Int],
+  a : FixedArray[Int32],
+  b : FixedArray[Int32],
+  out : FixedArray[Int32],
 ) -> Unit {
   let len = a.length()
   if len == 0 {
@@ -370,9 +370,9 @@ pub fn sub_i32(
 
 ///|
 pub fn mul_i32(
-  a : FixedArray[Int],
-  b : FixedArray[Int],
-  out : FixedArray[Int],
+  a : FixedArray[Int32],
+  b : FixedArray[Int32],
+  out : FixedArray[Int32],
 ) -> Unit {
   let len = a.length()
   if len == 0 {
@@ -382,7 +382,7 @@ pub fn mul_i32(
 }
 
 ///|
-pub fn neg_i32(a : FixedArray[Int], out : FixedArray[Int]) -> Unit {
+pub fn neg_i32(a : FixedArray[Int32], out : FixedArray[Int32]) -> Unit {
   let len = a.length()
   if len == 0 {
     return
@@ -391,7 +391,7 @@ pub fn neg_i32(a : FixedArray[Int], out : FixedArray[Int]) -> Unit {
 }
 
 ///|
-pub fn abs_i32(a : FixedArray[Int], out : FixedArray[Int]) -> Unit {
+pub fn abs_i32(a : FixedArray[Int32], out : FixedArray[Int32]) -> Unit {
   let len = a.length()
   if len == 0 {
     return
@@ -401,9 +401,9 @@ pub fn abs_i32(a : FixedArray[Int], out : FixedArray[Int]) -> Unit {
 
 ///|
 pub fn min_elem_i32(
-  a : FixedArray[Int],
-  b : FixedArray[Int],
-  out : FixedArray[Int],
+  a : FixedArray[Int32],
+  b : FixedArray[Int32],
+  out : FixedArray[Int32],
 ) -> Unit {
   let len = a.length()
   if len == 0 {
@@ -414,9 +414,9 @@ pub fn min_elem_i32(
 
 ///|
 pub fn max_elem_i32(
-  a : FixedArray[Int],
-  b : FixedArray[Int],
-  out : FixedArray[Int],
+  a : FixedArray[Int32],
+  b : FixedArray[Int32],
+  out : FixedArray[Int32],
 ) -> Unit {
   let len = a.length()
   if len == 0 {
@@ -427,9 +427,9 @@ pub fn max_elem_i32(
 
 ///|
 pub fn eq_i32(
-  a : FixedArray[Int],
-  b : FixedArray[Int],
-  out : FixedArray[Int],
+  a : FixedArray[Int32],
+  b : FixedArray[Int32],
+  out : FixedArray[Int32],
 ) -> Unit {
   let len = a.length()
   if len == 0 {
@@ -440,9 +440,9 @@ pub fn eq_i32(
 
 ///|
 pub fn lt_i32(
-  a : FixedArray[Int],
-  b : FixedArray[Int],
-  out : FixedArray[Int],
+  a : FixedArray[Int32],
+  b : FixedArray[Int32],
+  out : FixedArray[Int32],
 ) -> Unit {
   let len = a.length()
   if len == 0 {
@@ -453,9 +453,9 @@ pub fn lt_i32(
 
 ///|
 pub fn gt_i32(
-  a : FixedArray[Int],
-  b : FixedArray[Int],
-  out : FixedArray[Int],
+  a : FixedArray[Int32],
+  b : FixedArray[Int32],
+  out : FixedArray[Int32],
 ) -> Unit {
   let len = a.length()
   if len == 0 {
@@ -466,10 +466,10 @@ pub fn gt_i32(
 
 ///|
 pub fn where_i32(
-  mask : FixedArray[Int],
-  a : FixedArray[Int],
-  b : FixedArray[Int],
-  out : FixedArray[Int],
+  mask : FixedArray[Int32],
+  a : FixedArray[Int32],
+  b : FixedArray[Int32],
+  out : FixedArray[Int32],
 ) -> Unit {
   let len = mask.length()
   if len == 0 {
@@ -483,9 +483,9 @@ pub fn matmul_f64(
   a : FixedArray[Double],
   b_t : FixedArray[Double],
   c : FixedArray[Double],
-  m : Int,
-  k : Int,
-  n : Int,
+  m : Int32,
+  k : Int32,
+  n : Int32,
 ) -> Unit {
   if m == 0 || n == 0 {
     return
@@ -498,8 +498,8 @@ pub fn gemv_f64(
   a : FixedArray[Double],
   x : FixedArray[Double],
   y : FixedArray[Double],
-  m : Int,
-  n : Int,
+  m : Int32,
+  n : Int32,
 ) -> Unit {
   if m == 0 {
     return
@@ -513,14 +513,14 @@ pub fn gemv_f64(
 pub fn transpose_f64(
   a : FixedArray[Double],
   out : FixedArray[Double],
-  m : Int,
-  n : Int,
+  m : Int32,
+  n : Int32,
 ) -> Unit {
   @internal.scalar_transpose_f64(a, out, m, n)
 }
 
 ///|
-pub fn prod_i32(arr : FixedArray[Int]) -> Int {
+pub fn prod_i32(arr : FixedArray[Int32]) -> Int32 {
   let len = arr.length()
   if len == 0 {
     return 1
@@ -547,7 +547,7 @@ pub fn var_f64(arr : FixedArray[Double]) -> Double {
 }
 
 ///|
-pub fn count_nonzero_i32(arr : FixedArray[Int]) -> Int {
+pub fn count_nonzero_i32(arr : FixedArray[Int32]) -> Int32 {
   let len = arr.length()
   if len == 0 {
     return 0
@@ -556,7 +556,7 @@ pub fn count_nonzero_i32(arr : FixedArray[Int]) -> Int {
 }
 
 ///|
-pub fn all_i32(arr : FixedArray[Int]) -> Bool {
+pub fn all_i32(arr : FixedArray[Int32]) -> Bool {
   let len = arr.length()
   if len == 0 {
     return true
@@ -565,7 +565,7 @@ pub fn all_i32(arr : FixedArray[Int]) -> Bool {
 }
 
 ///|
-pub fn any_i32(arr : FixedArray[Int]) -> Bool {
+pub fn any_i32(arr : FixedArray[Int32]) -> Bool {
   let len = arr.length()
   if len == 0 {
     return false
@@ -574,12 +574,12 @@ pub fn any_i32(arr : FixedArray[Int]) -> Bool {
 }
 
 ///|
-pub fn cumsum_i32(arr : FixedArray[Int], out : FixedArray[Int]) -> Unit {
+pub fn cumsum_i32(arr : FixedArray[Int32], out : FixedArray[Int32]) -> Unit {
   @internal.scalar_cumsum(arr, out)
 }
 
 ///|
-pub fn cumprod_i32(arr : FixedArray[Int], out : FixedArray[Int]) -> Unit {
+pub fn cumprod_i32(arr : FixedArray[Int32], out : FixedArray[Int32]) -> Unit {
   @internal.scalar_cumprod(arr, out)
 }
 
@@ -588,7 +588,7 @@ pub fn add_f32(
   a : FixedArray[Byte],
   b : FixedArray[Byte],
   out : FixedArray[Byte],
-  n : Int,
+  n : Int32,
 ) -> Unit {
   if n == 0 {
     return
@@ -601,7 +601,7 @@ pub fn mul_f32(
   a : FixedArray[Byte],
   b : FixedArray[Byte],
   out : FixedArray[Byte],
-  n : Int,
+  n : Int32,
 ) -> Unit {
   if n == 0 {
     return
@@ -610,7 +610,7 @@ pub fn mul_f32(
 }
 
 ///|
-pub fn sum_f32(arr : FixedArray[Byte], n : Int) -> Float {
+pub fn sum_f32(arr : FixedArray[Byte], n : Int32) -> Float {
   if n == 0 {
     return (0.0 : Float)
   }
@@ -618,7 +618,7 @@ pub fn sum_f32(arr : FixedArray[Byte], n : Int) -> Float {
 }
 
 ///|
-pub fn dot_f32(a : FixedArray[Byte], b : FixedArray[Byte], n : Int) -> Float {
+pub fn dot_f32(a : FixedArray[Byte], b : FixedArray[Byte], n : Int32) -> Float {
   if n == 0 {
     return (0.0 : Float)
   }
@@ -630,7 +630,7 @@ pub fn sub_f32(
   a : FixedArray[Byte],
   b : FixedArray[Byte],
   out : FixedArray[Byte],
-  n : Int,
+  n : Int32,
 ) -> Unit {
   if n == 0 {
     return
@@ -643,7 +643,7 @@ pub fn div_f32(
   a : FixedArray[Byte],
   b : FixedArray[Byte],
   out : FixedArray[Byte],
-  n : Int,
+  n : Int32,
 ) -> Unit {
   if n == 0 {
     return
@@ -652,7 +652,11 @@ pub fn div_f32(
 }
 
 ///|
-pub fn sqrt_f32(a : FixedArray[Byte], out : FixedArray[Byte], n : Int) -> Unit {
+pub fn sqrt_f32(
+  a : FixedArray[Byte],
+  out : FixedArray[Byte],
+  n : Int32,
+) -> Unit {
   if n == 0 {
     return
   }
@@ -664,7 +668,7 @@ pub fn min_elem_f32(
   a : FixedArray[Byte],
   b : FixedArray[Byte],
   out : FixedArray[Byte],
-  n : Int,
+  n : Int32,
 ) -> Unit {
   if n == 0 {
     return
@@ -677,7 +681,7 @@ pub fn max_elem_f32(
   a : FixedArray[Byte],
   b : FixedArray[Byte],
   out : FixedArray[Byte],
-  n : Int,
+  n : Int32,
 ) -> Unit {
   if n == 0 {
     return
@@ -687,18 +691,18 @@ pub fn max_elem_f32(
 
 ///|
 pub fn div_i32(
-  a : FixedArray[Int],
-  b : FixedArray[Int],
-  out : FixedArray[Int],
+  a : FixedArray[Int32],
+  b : FixedArray[Int32],
+  out : FixedArray[Int32],
 ) -> Unit {
   @internal.scalar_div(a, b, out)
 }
 
 ///|
 pub fn gather_i32(
-  arr : FixedArray[Int],
-  indices : FixedArray[Int],
-  out : FixedArray[Int],
+  arr : FixedArray[Int32],
+  indices : FixedArray[Int32],
+  out : FixedArray[Int32],
 ) -> Unit {
   @internal.scalar_gather(arr, indices, out)
 }
@@ -756,44 +760,44 @@ pub fn validate_utf8_strict(data : FixedArray[Byte]) -> Bool {
 
 ///|
 pub fn scatter_i32(
-  out : FixedArray[Int],
-  indices : FixedArray[Int],
-  vals : FixedArray[Int],
+  out : FixedArray[Int32],
+  indices : FixedArray[Int32],
+  vals : FixedArray[Int32],
 ) -> Unit {
   @internal.scalar_scatter(out, indices, vals)
 }
 
 ///|
-pub fn sort4_i32(arr : FixedArray[Int], off : Int) -> Unit {
+pub fn sort4_i32(arr : FixedArray[Int32], off : Int32) -> Unit {
   @internal.scalar_sort4_int(arr, off)
 }
 
 ///|
-pub fn bitonic_merge8_i32(arr : FixedArray[Int], off : Int) -> Unit {
+pub fn bitonic_merge8_i32(arr : FixedArray[Int32], off : Int32) -> Unit {
   @internal.scalar_bitonic_merge8_int(arr, off)
 }
 
 ///|
-pub fn bitonic_merge16_i32(arr : FixedArray[Int], off : Int) -> Unit {
+pub fn bitonic_merge16_i32(arr : FixedArray[Int32], off : Int32) -> Unit {
   @internal.scalar_bitonic_merge16_int(arr, off)
 }
 
 ///|
-pub fn bitonic_merge32_i32(arr : FixedArray[Int], off : Int) -> Unit {
+pub fn bitonic_merge32_i32(arr : FixedArray[Int32], off : Int32) -> Unit {
   @internal.scalar_bitonic_merge32_int(arr, off)
 }
 
 ///|
-pub fn bitonic_merge64_i32(arr : FixedArray[Int], off : Int) -> Unit {
+pub fn bitonic_merge64_i32(arr : FixedArray[Int32], off : Int32) -> Unit {
   @internal.scalar_bitonic_merge64_int(arr, off)
 }
 
 ///|
-pub fn sort16_i32(arr : FixedArray[Int], off : Int) -> Unit {
+pub fn sort16_i32(arr : FixedArray[Int32], off : Int32) -> Unit {
   @internal.scalar_sort16_int(arr, off)
 }
 
 ///|
-pub fn sort_i32(arr : FixedArray[Int]) -> Unit {
+pub fn sort_i32(arr : FixedArray[Int32]) -> Unit {
   @internal.scalar_sort_int(arr)
 }

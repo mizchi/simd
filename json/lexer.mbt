@@ -15,11 +15,11 @@
 ///|
 #cfg(any(target="native", target="wasm"))
 priv struct JsonClassifiedBlock {
-  quote : Int
-  backslash : Int
-  structural : Int
-  whitespace : Int
-  control : Int
+  quote : Int32
+  backslash : Int32
+  structural : Int32
+  whitespace : Int32
+  control : Int32
 }
 
 ///|
@@ -28,13 +28,13 @@ fn json_bytes_data(input : Bytes) -> FixedArray[Byte] = "%identity"
 
 ///|
 #cfg(any(target="native", target="wasm"))
-let json_class_lo : V128 = @v128.i8x16_const(
+let json_class_lo : V128 = @simd.i8x16_const(
   0x80, 0, 0x01, 0, 0, 0, 0, 0, 0, 0x40, 0x44, 0x18, 0x22, 0x58, 0, 0,
 )
 
 ///|
 #cfg(any(target="native", target="wasm"))
-let json_class_hi : V128 = @v128.i8x16_const(
+let json_class_hi : V128 = @simd.i8x16_const(
   0x40, 0, 0x83, 0x04, 0, 0x28, 0, 0x10, 0, 0, 0, 0, 0, 0, 0, 0,
 )
 
@@ -42,46 +42,46 @@ let json_class_hi : V128 = @v128.i8x16_const(
 #cfg(any(target="native", target="wasm"))
 fn classify_json_i8x16(
   data : FixedArray[Byte],
-  offset : Int,
+  offset : Int32,
 ) -> JsonClassifiedBlock {
-  let chunk = @v128.v128_load(data, offset)
-  let low_nibbles = @v128.v128_and_(chunk, @v128.i8x16_splat(0x0F))
-  let high_nibbles = @v128.v128_and_(
-    @v128.i8x16_shr_u(chunk, 4),
-    @v128.i8x16_splat(0x0F),
+  let chunk = @simd.v128_load(data, offset)
+  let low_nibbles = @simd.v128_and_(chunk, @simd.i8x16_splat(0x0F))
+  let high_nibbles = @simd.v128_and_(
+    @simd.i8x16_shr_u(chunk, 4),
+    @simd.i8x16_splat(0x0F),
   )
   // A two-table nibble lookup classifies all JSON punctuation and whitespace
   // at once. Each class is represented by one bit present in both the low-
   // and high-nibble table entry; their intersection rejects false pairs.
-  let classes = @v128.v128_and_(
-    @v128.i8x16_swizzle(json_class_lo, low_nibbles),
-    @v128.i8x16_swizzle(json_class_hi, high_nibbles),
+  let classes = @simd.v128_and_(
+    @simd.i8x16_swizzle(json_class_lo, low_nibbles),
+    @simd.i8x16_swizzle(json_class_hi, high_nibbles),
   )
-  let zero = @v128.i8x16_splat(0)
-  let quote = @v128.i8x16_bitmask(
-    @v128.i8x16_ne(@v128.v128_and_(classes, @v128.i8x16_splat(0x01)), zero),
+  let zero = @simd.i8x16_splat(0)
+  let quote = @simd.i8x16_bitmask(
+    @simd.i8x16_ne(@simd.v128_and_(classes, @simd.i8x16_splat(0x01)), zero),
   )
-  let backslash = @v128.i8x16_bitmask(
-    @v128.i8x16_ne(@v128.v128_and_(classes, @v128.i8x16_splat(0x20)), zero),
+  let backslash = @simd.i8x16_bitmask(
+    @simd.i8x16_ne(@simd.v128_and_(classes, @simd.i8x16_splat(0x20)), zero),
   )
-  let structural = @v128.i8x16_bitmask(
-    @v128.i8x16_ne(@v128.v128_and_(classes, @v128.i8x16_splat(0x1E)), zero),
+  let structural = @simd.i8x16_bitmask(
+    @simd.i8x16_ne(@simd.v128_and_(classes, @simd.i8x16_splat(0x1E)), zero),
   )
-  let whitespace = @v128.i8x16_bitmask(
-    @v128.i8x16_ne(@v128.v128_and_(classes, @v128.i8x16_splat(0xC0)), zero),
+  let whitespace = @simd.i8x16_bitmask(
+    @simd.i8x16_ne(@simd.v128_and_(classes, @simd.i8x16_splat(0xC0)), zero),
   )
-  let control = @v128.i8x16_bitmask(
-    @v128.i8x16_lt_u(chunk, @v128.i8x16_splat(b' ')),
+  let control = @simd.i8x16_bitmask(
+    @simd.i8x16_lt_u(chunk, @simd.i8x16_splat(b' ')),
   )
-  { quote, backslash, structural, whitespace, control }
+  { quote, backslash, structural, whitespace, control, }
 }
 
 ///|
 #cfg(any(target="native", target="wasm"))
 fn classify_json_bytes_tail(
   input : Bytes,
-  offset : Int,
-  count : Int,
+  offset : Int32,
+  count : Int32,
 ) -> JsonClassifiedBlock {
   let mut quote = 0
   let mut backslash = 0
@@ -112,12 +112,12 @@ fn classify_json_bytes_tail(
       control = control | bit
     }
   }
-  { quote, backslash, structural, whitespace, control }
+  { quote, backslash, structural, whitespace, control, }
 }
 
 ///|
 #cfg(any(target="native", target="wasm"))
-fn json_prefix_xor16(bits : Int) -> Int {
+fn json_prefix_xor16(bits : Int32) -> Int32 {
   let bits = (bits ^ (bits << 1)) & 0xFFFF
   let bits = (bits ^ (bits << 2)) & 0xFFFF
   let bits = (bits ^ (bits << 4)) & 0xFFFF
@@ -125,7 +125,7 @@ fn json_prefix_xor16(bits : Int) -> Int {
 }
 
 ///|
-declare fn json_simd_token_starts_utf8(input : Bytes) -> Array[Int]
+declare fn json_simd_token_starts_utf8(input : Bytes) -> Array[Int32]
 
 ///|
 // A small prefix predicts both tape density and a useful initial capacity.
@@ -133,8 +133,8 @@ declare fn json_simd_token_starts_utf8(input : Bytes) -> Array[Int]
 // Int for inputs much smaller than the maximum Bytes length.
 #valtype
 priv struct JsonTokenSample {
-  bytes : Int
-  starts : Int
+  bytes : Int32
+  starts : Int32
 }
 
 ///|
@@ -177,11 +177,11 @@ fn json_utf8_token_sample(input : Bytes) -> JsonTokenSample {
       previous_is_atom = true
     }
   }
-  { bytes: limit, starts }
+  { bytes: limit, starts, }
 }
 
 ///|
-fn json_token_capacity_hint(input : Bytes) -> Int {
+fn json_token_capacity_hint(input : Bytes) -> Int32 {
   let sample = json_utf8_token_sample(input)
   if sample.bytes == 0 {
     return 0
@@ -198,8 +198,8 @@ fn json_token_capacity_hint(input : Bytes) -> Int {
 
 ///|
 #warnings("-unused_value")
-fn json_scalar_token_starts_utf8(input : Bytes) -> Array[Int] {
-  let starts = Array::new(capacity=json_token_capacity_hint(input))
+fn json_scalar_token_starts_utf8(input : Bytes) -> Array[Int32] {
+  let starts = Array(capacity=json_token_capacity_hint(input))
   let mut in_string = false
   let mut escaped = false
   let mut previous_is_atom = false
@@ -254,17 +254,17 @@ fn json_utf8_sample_is_dense(input : Bytes) -> Bool {
 }
 
 ///|
-declare fn json_adaptive_token_starts_utf8(input : Bytes) -> Array[Int]
+declare fn json_adaptive_token_starts_utf8(input : Bytes) -> Array[Int32]
 
 ///|
 #cfg(target="native")
-fn json_adaptive_token_starts_utf8(input : Bytes) -> Array[Int] {
+fn json_adaptive_token_starts_utf8(input : Bytes) -> Array[Int32] {
   json_simd_token_starts_utf8(input)
 }
 
 ///|
 #cfg(target="wasm")
-fn json_adaptive_token_starts_utf8(input : Bytes) -> Array[Int] {
+fn json_adaptive_token_starts_utf8(input : Bytes) -> Array[Int32] {
   if json_utf8_sample_is_dense(input) {
     json_scalar_token_starts_utf8(input)
   } else {
@@ -273,18 +273,18 @@ fn json_adaptive_token_starts_utf8(input : Bytes) -> Array[Int] {
 }
 
 ///|
-#cfg(any(target="js", target="wasm-gc", target="llvm"))
-fn json_adaptive_token_starts_utf8(input : Bytes) -> Array[Int] {
+#cfg(any(target="js", target="wasm-gc"))
+fn json_adaptive_token_starts_utf8(input : Bytes) -> Array[Int32] {
   json_scalar_token_starts_utf8(input)
 }
 
 ///|
 #cfg(any(target="native", target="wasm"))
 #warnings("-unused_value")
-fn json_simd_token_starts_utf8(input : Bytes) -> Array[Int] {
+fn json_simd_token_starts_utf8(input : Bytes) -> Array[Int32] {
   let length = input.length()
   let data = json_bytes_data(input)
-  let starts = Array::new(capacity=json_token_capacity_hint(input))
+  let starts = Array(capacity=json_token_capacity_hint(input))
   let mut in_string = false
   let mut escaped = false
   let mut previous_is_atom = false
@@ -358,8 +358,8 @@ fn json_simd_token_starts_utf8(input : Bytes) -> Array[Int] {
 }
 
 ///|
-#cfg(any(target="js", target="wasm-gc", target="llvm"))
+#cfg(any(target="js", target="wasm-gc"))
 #warnings("-unused_value")
-fn json_simd_token_starts_utf8(input : Bytes) -> Array[Int] {
+fn json_simd_token_starts_utf8(input : Bytes) -> Array[Int32] {
   json_scalar_token_starts_utf8(input)
 }

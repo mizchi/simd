@@ -3,7 +3,7 @@
 // real SIMD speedup; on wasm-gc / js both paths are scalar (parity expected).
 
 ///|
-fn bench_int_array(size : Int) -> FixedArray[Int] {
+fn bench_int_array(size : Int32) -> FixedArray[Int32] {
   let arr = FixedArray::make(size, 0)
   for i in 0..<size {
     arr[i] = i * 48271 % 100000
@@ -12,7 +12,7 @@ fn bench_int_array(size : Int) -> FixedArray[Int] {
 }
 
 ///|
-fn bench_bytes(size : Int) -> Bytes {
+fn bench_bytes(size : Int32) -> Bytes {
   let arr = FixedArray::make(size, b'\x00')
   for i in 0..<size {
     arr[i] = (i % 95 + 32).to_byte()
@@ -21,7 +21,7 @@ fn bench_bytes(size : Int) -> Bytes {
 }
 
 ///|
-fn bench_f64_array(size : Int) -> FixedArray[Double] {
+fn bench_f64_array(size : Int32) -> FixedArray[Double] {
   let arr = FixedArray::make(size, 0.0)
   for i in 0..<size {
     arr[i] = (i % 1000 + 1).to_double()
@@ -209,8 +209,8 @@ test "bench/f64_dot" (b : @bench.T) {
 }
 
 ///|
-fn bench_ascii_string(n : Int) -> String {
-  let arr = Array::new()
+fn bench_ascii_string(n : Int32) -> String {
+  let arr = Array()
   for i in 0..<n {
     arr.push((0x41 + i % 26).unsafe_to_char())
   }
@@ -241,7 +241,7 @@ test "bench/is_ascii_string" (b : @bench.T) {
 }
 
 ///|
-fn bench_ascii_bytes(n : Int) -> Bytes {
+fn bench_ascii_bytes(n : Int32) -> Bytes {
   let a = FixedArray::make(n, b'\x00')
   for i in 0..<n {
     a[i] = (0x41 + i % 26).to_byte()
@@ -262,8 +262,8 @@ test "bench/utf8_decode" (b : @bench.T) {
 }
 
 ///|
-fn bench_int_arr(n : Int) -> Array[Int] {
-  let a = Array::new(capacity=n)
+fn bench_int_arr(n : Int32) -> Array[Int32] {
+  let a = Array(capacity=n)
   for i in 0..<n {
     a.push(i * 48271 % 100000)
   }
@@ -297,7 +297,7 @@ test "bench/array_sort" (b : @bench.T) {
 ///|
 fn bench_json_bytes() -> Bytes {
   // ~4 KiB of realistic JSON: array of objects.
-  let sb = StringBuilder::new()
+  let sb = StringBuilder()
   sb.write_string("[")
   for i in 0..<120 {
     if i > 0 {
@@ -355,10 +355,10 @@ test "bench/json" (b : @bench.T) {
 /// per-target simdcore path — C FFI on native, inline-WAT on wasm).
 fn json_indices_scalar_ref(
   src : Bytes,
-  structural : FixedArray[Int],
-  quote : FixedArray[Int],
-  indices : FixedArray[Int],
-) -> Int {
+  structural : FixedArray[Int32],
+  quote : FixedArray[Int32],
+  indices : FixedArray[Int32],
+) -> Int32 {
   let n = src.length()
   let words = (n + 31) / 32
   for w in 0..<words {
@@ -432,7 +432,7 @@ test "bench/json_pipeline_ab" (b : @bench.T) {
 
 ///|
 /// Scalar reference substring search (the loop a core user would write).
-fn ref_index_of_bench(h : Bytes, n : Bytes) -> Int {
+fn ref_index_of_bench(h : Bytes, n : Bytes) -> Int32 {
   let hl = h.length()
   let nl = n.length()
   if nl == 0 || nl > hl {

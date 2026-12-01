@@ -1,6 +1,6 @@
 ///|
-fn make_dense_token_input(count : Int) -> Bytes {
-  let buf = StringBuilder(size_hint=count * 2 + 2)
+fn make_dense_token_input(count : Int32) -> Bytes {
+  let buf = StringBuilder(capacity=count * 2 + 2)
   buf.write_char('[')
   for i in 0..<count {
     if i > 0 {
@@ -13,8 +13,8 @@ fn make_dense_token_input(count : Int) -> Bytes {
 }
 
 ///|
-fn make_sparse_token_input(width : Int) -> Bytes {
-  let buf = StringBuilder(size_hint=width + 4)
+fn make_sparse_token_input(width : Int32) -> Bytes {
+  let buf = StringBuilder(capacity=width + 4)
   buf.write_string("[\"")
   for _ in 0..<width {
     buf.write_char('a')
@@ -42,8 +42,8 @@ test "token capacity hint separates dense and sparse inputs" {
 }
 
 ///|
-fn make_dense_string_input(count : Int) -> String {
-  let buf = StringBuilder(size_hint=count * 2 + 2)
+fn make_dense_string_input(count : Int32) -> String {
+  let buf = StringBuilder(capacity=count * 2 + 2)
   buf.write_char('[')
   for i in 0..<count {
     if i > 0 {

@@ -6,17 +6,18 @@ import {
 }
 
 // Values
-pub fn parse(Bytes, max_nesting_depth? : Int) -> Json raise ParseError
+pub fn parse(Bytes, max_nesting_depth? : Int32) -> @moonbitlang/core/json.Json raise ParseError
 
-pub fn parse_string(StringView, max_nesting_depth? : Int) -> Json raise ParseError
+pub fn parse_string(StringView, max_nesting_depth? : Int32) -> @moonbitlang/core/json.Json raise ParseError
 
 pub fn valid(Bytes) -> Bool
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror ParseError {
   InvalidSyntax
   DepthLimitExceeded
-} derive(Eq, @debug.Debug)
+}
 pub impl Show for ParseError
 
 // Types and methods
